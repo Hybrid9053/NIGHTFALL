@@ -64,3 +64,36 @@ Completed work per milestone. Only verified, working functionality is listed.
 - RLS on `profiles` (own row only), column-level grants (only name, avatar, locale, timezone and onboarded_at are writable), immutable id/created_at, no client insert or delete, `anon` has no access.
 - 31 pgTAP database tests, 36 unit tests and 30 end-to-end integration tests (two real users, real invitation emails, headless Chrome).
 - A mutation check confirmed that weakening RLS makes the tests fail.
+
+## M2 — Workspaces, Tasks and My Day · 2026-11-10 · awaiting founder review
+
+### Product (per the product vision directive)
+- **My Day** (home):
+  - date and time-of-day greeting; "What would you like to do today?"
+  - quick add; Overdue / Today / Next 7 days / Done today; progress bar
+  - workspace filter chips; every item labelled with its workspace
+- **First run:** a welcome with six plain-language starting points (Personal recommended). A separate message appears when all workspaces are archived or deleted.
+- **Guided workspace creation:** "What do you want to organise?" → starting point → **review screen** (name, optional description, editable/removable/addable lists, colour) → create. Nothing is created before approval.
+- **Workspaces:**
+  - list with open-task counts; workspace page with tasks grouped by list
+  - owner settings: rename, describe, colour, lists (add/rename/remove), archive (read-only, hidden from My Day)
+  - Delete → **Recently deleted** (restore); **Delete forever** requires typing the name
+- **Tasks:**
+  - quick add in everyday English/Kiswahili ("tomorrow", "kesho", "Friday", "Ijumaa ijayo", "at 5pm", "saa 14:00"…), with a visible "Due …" preview and one-click undo
+  - "More options": workspace, list, date, time, reminder, priority
+  - tick to complete (optimistic, undoable)
+  - edit page (title, notes, dates, reminder, priority, move to another workspace/list); delete with confirmation
+- **Tasks page:** everything grouped by when it's due, workspace filter, show/hide done.
+- **Reminders are stored and shown;** the UI states clearly that notifications are not sent yet (D-020).
+- **Navigation simplified** to My Day · Tasks · Workspaces · Settings, with an always-visible workspace switcher.
+- **Developer wording removed** from the UI: milestone codes, "Build progress", Design-system link, "Coming in M…" placeholders, AI placeholder settings. A unit test now blocks milestone codes and jargon in UI strings.
+
+### Security
+- RLS on all M2 tables via `app.is_member` / `app.can_write`. Composite FKs. Column grants. No self-joining of workspaces. Append-only audit trail of workspace lifecycle.
+- A shared in-app "not found" for unknown, foreign or deleted ids (no information leak).
+
+### Tests (all executed)
+- 82 pgTAP: 31 profiles + 51 workspaces/lists/tasks/audit (incl. a "every table has RLS" guard).
+- 66 unit: incl. 29 for the everyday date parser, timezone-aware dates, due labels and starters.
+- 44 end-to-end: 30 identity + 14 M2. Covers a beginner shopkeeper scenario on a phone-sized screen, a Swahili teacher, cross-user isolation (pages, tampered forms, API), and archive/delete/restore/delete-forever with an audit-trail check. Two consecutive green runs.
+- Mutation check: a weakened tasks RLS policy was caught by exactly the three relevant tests.

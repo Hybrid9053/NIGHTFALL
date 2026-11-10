@@ -3,7 +3,12 @@
 The NIGHTFALL web platform (Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Supabase).
 Product and architecture docs live in [`../docs`](../docs). The Android app lives at the repository root and is independent of this folder.
 
-**Current milestone: M1 Identity.** It covers invitation-only accounts, login, logout, password reset, profiles, English/Kiswahili and server-side authorization with Postgres RLS. There are no workspaces or AI yet (M2/M3).
+**Current milestone: M2 Workspaces, Tasks and My Day.**
+- **M1:** invitation-only accounts, profiles, English/Kiswahili.
+- **M2:** guided workspace creation, simple lists, quick add in everyday language, My Day, archive/delete/restore.
+- Not built yet: AI, notes, reminder delivery.
+
+UX rules: `../docs/UX_PRINCIPLES.md` (binding).
 
 ---
 
@@ -69,6 +74,24 @@ npm run start -- -p 3100 &        # production server for the integration tests
 NF_BASE_URL=http://localhost:3100 npm run test:int
 ```
 The integration tests create throw-away users `*.@test.local` and delete them afterwards.
+
+## Structure (M2 additions)
+```
+src/
+  app/(app)/page.tsx          My Day
+  app/(app)/tasks/            all tasks, task edit page
+  app/(app)/workspaces/       list, Recently deleted, new (choose → review → create)
+  app/(app)/w/[id]/           a workspace, its settings
+  server/workspaces.ts        workspace data access (RLS-scoped)
+  server/tasks.ts             tasks, My Day
+  server/actions/             workspaces.ts, tasks.ts
+  lib/quick-add.ts            everyday date words (EN/SW) → due date/time
+  lib/dates.ts                timezone-aware dates, human due labels
+  lib/starters.ts             workspace starting points
+supabase/migrations/…_m2_workspaces_tasks.sql
+supabase/tests/database/workspaces_rls.test.sql
+tests/integration/workspaces.int.test.ts
+```
 
 ## Structure (M1 additions)
 ```

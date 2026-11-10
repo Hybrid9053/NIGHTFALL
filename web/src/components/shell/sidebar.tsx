@@ -5,11 +5,10 @@ import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { Icon } from "@/components/ui/icon";
 import type { Dictionary, Locale } from "@/i18n";
-import { format } from "@/i18n";
 import { primaryNav, secondaryNav } from "@/lib/navigation";
 import { signOutAction } from "@/server/actions/auth";
 import { NavLinks } from "./nav-links";
-import { WorkspaceSwitcher } from "./workspace-switcher";
+import { WorkspaceSwitcher, type SwitcherWorkspace } from "./workspace-switcher";
 
 export interface ShellUser {
   name: string;
@@ -22,34 +21,30 @@ export function SidebarContent({
   t,
   locale,
   user,
+  workspaces,
   onNavigate,
 }: {
   t: Dictionary;
   locale: Locale;
   user: ShellUser;
+  workspaces: SwitcherWorkspace[];
   onNavigate?: () => void;
 }) {
   const labels = t.nav as unknown as Record<string, string>;
-  const soon = (m: string) => format(t.status.comingIn, { milestone: m });
   return (
     <div className="flex h-full flex-col gap-8 overflow-y-auto px-4 py-6">
       <Link href="/" onClick={onNavigate} className="px-2" aria-label={t.app.name}>
         <Logo />
       </Link>
 
-      <WorkspaceSwitcher t={t} />
+      <WorkspaceSwitcher t={t} workspaces={workspaces} onNavigate={onNavigate} />
 
       <nav aria-label={t.nav.primary} className="flex-1">
-        <NavLinks items={primaryNav} labels={labels} soonLabel={soon} onNavigate={onNavigate} />
+        <NavLinks items={primaryNav} labels={labels} onNavigate={onNavigate} />
       </nav>
 
       <div className="space-y-4 border-t border-hairline pt-4">
-        <NavLinks items={secondaryNav} labels={labels} soonLabel={soon} onNavigate={onNavigate} />
-        <Link href="/design" onClick={onNavigate} className="flex items-center gap-3 px-3 text-xs text-text-soft hover:text-platinum">
-          <Icon name="palette" size={14} />
-          {t.nav.designSystem}
-        </Link>
-
+        <NavLinks items={secondaryNav} labels={labels} onNavigate={onNavigate} />
         <LanguageSwitcher current={locale} label={t.language.change} className="px-2" />
 
         <div className="rounded-[var(--radius-sm)] border border-hairline p-2">

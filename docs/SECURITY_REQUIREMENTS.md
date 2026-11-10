@@ -48,6 +48,7 @@
 | **PERSONAL** | Active workspace + `personal_memories` where `share_with_ai = true` | The user switches mode explicitly per conversation. The UI shows "Sharing N memories". |
 | **CONNECTED** | Active workspace + workspaces in non-revoked `context_grants` for *this conversation* | A grant requires membership in both workspaces and an explicit confirmation dialog. It is audited (`grant.create`/`grant.revoke`) and the UI shows the connected workspaces at all times. |
 
+- **My Day (D-018):** the owner's own aggregated view of tasks they already have access to. Every item is labelled with its workspace. The query is scoped by membership (RLS) like every other read. This is not an AI context and does not grant anyone else access.
 - **MUST NOT** silently combine workspaces. Each request's context manifest (which workspaces, which documents, which memories) is logged in `messages` metadata and visible to the user ("Context used").
 - **MUST** test cross-workspace retrieval explicitly (§9).
 

@@ -20,3 +20,10 @@
 | I-16 | Production auth settings (SMTP, rate limits, MFA, leaked-password protection, site URL) are **not configured**. Local only | Medium (before deploy) | Configure and review before any production deployment |
 | I-17 | The proxy calls the Auth server on every page request (`getUser`) to reject revoked sessions immediately | Info | Fine at personal scale; consider `getClaims` + short JWT expiry if latency matters |
 | I-18 | Your `next dev` server on :3000 was running during M1 development. Restart it to pick up M1 (it needs `.env.local` and a running Supabase) | Info | `npm run db:start && npm run dev` |
+| I-19 | "Not found" for foreign/unknown workspace ids returns HTTP 200 with a 404 marker (Next.js streams the page before access is decided). No data leaks (tested) | Low | Acceptable; revisit if a strict 404 status is needed |
+| I-20 | Reminders are stored, not delivered (no email/push yet). The UI says so | Info | Reminder delivery milestone (needs a service, cost and privacy decision) |
+| I-21 | Recently deleted workspaces are not auto-purged after 30 days yet (manual "Delete forever" works) | Low | Scheduled purge job (worker milestone) |
+| I-22 | Membership management (sharing a workspace) has no UI. Roles exist and are tested | Info | Collaboration milestone |
+| I-23 | The quick-add date parser can match a weekday inside product names (e.g. "monday.com"). The preview chip and "Don't use this date" undo cover it | Low | Accept; consider a smarter parser with the AI assistant |
+| I-24 | Task lists load at most 1,000 open tasks + 14 days of done tasks per view | Low | Pagination when a real user approaches it |
+| I-25 | **No real usability sessions held yet.** Only developer walkthroughs (UX_PRINCIPLES.md §9) | Medium (before public release) | Sessions with a student, a teacher and a shopkeeper |

@@ -11,9 +11,9 @@
 | # | Deliverable | Status |
 |---|---|---|
 | 1.1 | Environment & repository inspection | ✅ Done 2026-11-10 |
-| 1.2 | PRD, Architecture, Database, Security, AI, Roadmap, Decision Log | ✅ Drafted 2026-11-10, **awaiting approval** |
-| 1.3 | `DESIGN_SYSTEM.md`: tokens, type scale, component specs, state patterns | ⏳ After approval |
-| 1.4 | Repository decision (D-001) executed: `git init`, first commit of the existing Android code, layout | ⏳ Needs approval |
+| 1.2 | PRD, Architecture, Database, Security, AI, Roadmap, Decision Log | ✅ Approved 2026-11-10; updated for the product vision directive (v0.2) |
+| 1.3 | Design system (living page + tokens) and `UX_PRINCIPLES.md` | ✅ Tokens/components in M0; UX principles 2026-11-10 |
+| 1.4 | Local Git; Android preserved at the root; web app in `web/` | ✅ Done (M0) |
 
 ## Phase 2 — NIGHTFALL Core
 
@@ -34,13 +34,40 @@
 
 **Done when:** a full auth flow works locally, protected routes redirect, and the pgTAP tests prove that `profiles` is owner-only.
 
-### M2 — Workspaces & isolation (≈ 2 weeks)
-- `workspaces`, `workspace_members`, `app.is_member()`, RLS, composite-FK pattern, `audit_events`.
-- Create (Blank / University template), rename, set instructions, archive, soft-delete with typed-name confirmation, restore within 30 days.
-- Workspace switcher, `/w/[slug]/…` routing, `requireWorkspaceAccess()`.
-- Tasks & projects (the first workspace-owned tables).
+> **Status:** M0 ✅ (2026-11-10) · M1 ✅ (2026-11-10)
 
-**Done when:** **the security test suite from `SECURITY_REQUIREMENTS.md` §10 items 1–3 passes for every table**, including two-user fixtures. This is the most important gate in the project: every later table copies this pattern.
+### M2 — Workspaces, Tasks and My Day (revised 2026-11-10 per the product vision directive)
+**Problem solved:** people don't see what they need to do today, and their roles are mixed together.
+
+- **Workspaces:**
+  - `workspaces`, `workspace_members` (owner/editor/viewer), the `is_member()` helper, RLS, composite-FK isolation, `audit_events`.
+  - Guided creation: "What do you want to organise?" → a familiar starting point (Personal, School, University, Teaching, Shop or business, Something else) → **review screen** (name, lists, all editable) → create.
+  - Rename, change icon and colour, archive, **Delete → Recently deleted (restore for 30 days)**, permanent delete with typed confirmation.
+  - Always-visible active workspace; workspace switcher.
+- **Lists** (`workspace_lists`): simple task lists per workspace, proposed by the starting point (e.g. Teaching → Lesson planning, Marking). Add, rename and remove.
+- **Tasks:**
+  - Quick add in everyday language (EN/SW date words: "tomorrow", "kesho", "Friday"…) with a visible preview before saving.
+  - Due date and optional time, reminder time (*stored*; delivery later), priority, list, notes, done/undone, delete.
+- **My Day** (home): first-run guidance; today and overdue; next 7 days; done today; progress. Items are labelled by workspace and can be filtered by workspace.
+- **Navigation simplified:** My Day · Tasks · Workspaces · Settings. No technical wording in the UI.
+
+**Not in M2:** AI, notes, calendar views, reminder delivery, collaboration UI, documents.
+
+**Done when:**
+- pgTAP: every new table is isolated across two users; cross-workspace links are impossible; viewers can't write; deleted workspaces are hidden.
+- End-to-end: a beginner scenario runs from start to finish on desktop and mobile; cross-user access to workspaces and tasks is denied; tampered form posts are rejected.
+- UX checklist (`UX_PRINCIPLES.md` §8) recorded.
+
+### Proposed order after M2 (**awaiting founder approval**, not started)
+| Proposed | Milestone | Why this order |
+|---|---|---|
+| M3 | Notes & ideas + weekly planning view | Completes the everyday core (pillars 1, 4, 5) without AI cost |
+| M4 | AI assistant (provider layer, chat, budget cap, workspace context, "remind me…" with confirmation) | AI then has real tasks and notes to help with |
+| M5 | Reminder delivery (email first; push later) | Needs a sending service: a cost and privacy decision |
+| M6+ | University depth: documents, cited answers, flashcards, quizzes, study planner | Unchanged content, renumbered |
+| Later | Custom workspace from your own words (AI), more templates (incl. healthcare only after a compliance review), integrations, export/deletion UI, Personal Release | |
+
+The older M3–M8 sections below remain the detailed reference until this order is approved.
 
 ## Phase 3 — AI intelligence
 
@@ -110,7 +137,7 @@ Deployment is only called "successful" after these checks are run and recorded.
 Template architecture (University, Student, Lecturer, Researcher, Developer, Business, Personal), custom workspace builder (natural language → reviewed config → approval → create), more providers, BYO key, billing and plans **[OPEN: Stripe vs. local mobile-money provider]**, usage limits per plan, onboarding, monitoring (error tracking, uptime), support, terms/privacy policy reviewed by a qualified person, MFA, malware scanning, staging environment.
 
 ## Phase 7 — Ecosystem (later)
-- Android client: the existing app is refactored to call the NIGHTFALL API, keeping its widgets, tile and reminders.
+- Android: **any** connection between the existing Android app and the web platform (shared accounts, sync, API, modernisation) is a **separately approved milestone**. It must first explain how existing Android functionality and on-device data are protected. Until then the Android app is untouched.
 - Desktop (PWA first).
 - Integrations: calendar, Drive, GitHub.
 - Automations with approval gates.
@@ -143,13 +170,14 @@ M5 (worker) is a prerequisite for M6, M7, export.
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Scope creep (building templates/marketplace early) | High | High | Strict milestone gates. Non-goals list |
+| Product too complicated for ordinary users | High | High | `UX_PRINCIPLES.md`, beginner scenarios per milestone, real usability sessions before public release |
 | RLS mistake leaks data | Medium | Critical | Two-layer authz, pgTAP for every table, CI check for RLS-disabled tables |
 | AI costs exceed budget | Medium | Medium | Hard cap, caching, model choice, usage page |
 | Supabase free-tier pause/no backups loses data | High (if on Free) | High | Own nightly dumps. Move to Pro before storing irreplaceable data |
 | PDF extraction quality (scanned or columnar layouts) | High | Medium | Flag `needs_ocr`. Eval on real docs early (M5) |
 | Framework churn (Next.js caching changes) | Medium | Low–Med | Pin versions, upgrade deliberately |
 | Solo-dev burnout / time | High | High | Small milestones, each independently useful |
-| Two codebases (Android + web) diverge | Medium | Medium | Android is frozen except for fixes until Phase 7 |
+| Two codebases (Android + web) diverge | Medium | Medium | Android is preserved unchanged; any integration needs its own approved milestone |
 | Copyright of uploaded course materials (public platform) | Medium | Medium | Private-only storage, no sharing features. ToS review before Phase 6 |
 
 ## Progress records

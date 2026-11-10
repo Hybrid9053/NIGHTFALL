@@ -8,10 +8,15 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+/** Page-side helper: first VISIBLE element for a selector (Next.js keeps hidden copies of previous pages). */
+const VIS = `const VIS = (sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length > 0);`;
+
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
 
 export class Browser {
   private ws!: WebSocket;
+  /** POST requests seen (debugging aid for tests). */
+  posts: string[] = [];
   private id = 0;
   private pending = new Map<number, Pending>();
   private constructor(
@@ -52,6 +57,15 @@ export class Browser {
         else p.resolve(msg.result);
       }
     };
+    b.ws.addEventListener("message", (ev) => {
+      const m = JSON.parse(String(ev.data)) as { method?: string; params?: { request?: { method: string; headers: Record<string, string>; postData?: string; url: string } } };
+      if (m.method === "Network.requestWillBeSent" && m.params?.request?.method === "POST") {
+        const r = m.params.request;
+        const title = r.postData?.match(/name="title"\r?\n\r?\n([^\r\n]*)/)?.[1] ?? (r.postData ?? "").slice(0, 120);
+        b.posts.push(`${r.url.replace(/^https?:\/\/[^/]+/, "")} title=${title}`);
+      }
+    });
+    await b.send("Network.enable", { maxPostDataSize: 65536 });
     await b.send("Page.enable");
     await b.send("Runtime.enable");
     return b;
@@ -73,8 +87,10 @@ export class Browser {
   }
 
   async goto(url: string) {
+    // Mark the current document, so we can tell when the NEW one has replaced it.
+    await this.eval("window.__nfOld = true").catch(() => undefined);
     await this.send("Page.navigate", { url });
-    await this.waitFor("document.readyState === 'complete'");
+    await this.waitFor("!window.__nfOld && document.readyState === 'complete'");
   }
 
   async waitFor(condition: string, timeout = 10_000): Promise<void> {
@@ -90,9 +106,9 @@ export class Browser {
   async fill(fields: Record<string, string>) {
     for (const [name, value] of Object.entries(fields)) {
       // Wait for React hydration (props attached), otherwise a submit would be a native no-JS post.
-      await this.waitFor(`Object.keys(document.querySelector('[name="${name}"]') ?? {}).some((k) => k.startsWith("__reactProps"))`);
-      await this.eval(`(() => {
-        const el = document.querySelector('[name="${name}"]');
+      await this.waitFor(`(() => { ${VIS} return Object.keys(VIS('[name="${name}"]') ?? {}).some((k) => k.startsWith("__reactProps")); })()`);
+      await this.eval(`(() => { ${VIS}
+        const el = VIS('[name="${name}"]');
         const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
         Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(value)});
         el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -102,7 +118,50 @@ export class Browser {
   }
 
   async clickSubmit(containingField: string) {
-    await this.eval(`document.querySelector('[name="${containingField}"]').form.requestSubmit()`);
+    await this.eval(`(() => { ${VIS} VIS('[name="${containingField}"]').form.requestSubmit(); })()`);
+  }
+
+  /** Click the first visible button/link whose text (or aria-label) contains `text`. */
+  async clickText(text: string, selector = "button, a, summary") {
+    await this.waitFor(`[...document.querySelectorAll(${JSON.stringify(selector)})].some((e) => (e.innerText || e.getAttribute("aria-label") || "").includes(${JSON.stringify(text)}) && e.getClientRects().length > 0)`);
+    await this.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => (e.innerText || e.getAttribute("aria-label") || "").includes(${JSON.stringify(text)}) && e.getClientRects().length > 0).click()`);
+  }
+
+  /** Type into an input found by CSS selector (React-compatible). */
+  async typeInto(selector: string, value: string) {
+    await this.waitFor(`(() => { ${VIS} return Object.keys(VIS(${JSON.stringify(selector)}) ?? {}).some((k) => k.startsWith("__reactProps")); })()`);
+    await this.eval(`(() => { ${VIS}
+      const el = VIS(${JSON.stringify(selector)});
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(value)});
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+  }
+
+  /** True when a visible element matches. */
+  visible(selector: string): Promise<boolean> {
+    return this.eval<boolean>(`(() => { ${VIS} return !!VIS(${JSON.stringify(selector)}); })()`);
+  }
+
+  /** Count visible elements matching. */
+  visibleCount(selector: string): Promise<number> {
+    return this.eval<number>(`[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => e.getClientRects().length > 0).length`);
+  }
+
+  /** Submit the form that contains the visible element matching `selector`. */
+  async submitFormOf(selector: string) {
+    await this.eval(`(() => { ${VIS} VIS(${JSON.stringify(selector)}).form.requestSubmit(); })()`);
+  }
+
+  async viewport(width: number, height: number) {
+    await this.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+  }
+
+  async screenshot(path: string) {
+    const r = (await this.send("Page.captureScreenshot", { format: "png" })) as { data: string };
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(path, Buffer.from(r.data, "base64"));
   }
 
   text(): Promise<string> {

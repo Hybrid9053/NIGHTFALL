@@ -149,3 +149,15 @@ export function pathOf(url: string | null) {
 export function visibleText(html: string) {
   return html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
 }
+
+/**
+ * Remove throw-away users left behind by an interrupted earlier run.
+ * Only touches the reserved test domain "@test.local" and only accounts older than 10 minutes.
+ */
+export async function cleanupStaleTestUsers() {
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const cutoff = Date.now() - 10 * 60_000;
+  for (const u of data.users) {
+    if (u.email?.endsWith("@test.local") && Date.parse(u.created_at) < cutoff) await admin.auth.admin.deleteUser(u.id);
+  }
+}

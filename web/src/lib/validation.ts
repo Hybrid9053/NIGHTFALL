@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { ErrorKey } from "@/i18n/en";
 import { locales } from "@/i18n";
+import { isIsoDate, isIsoTime } from "./dates";
+import { STARTER_KEYS, WORKSPACE_COLORS, WORKSPACE_ICONS } from "./starters";
 
 /**
  * Input validation for every auth/profile Server Action (docs/SECURITY_REQUIREMENTS.md §7).
@@ -85,3 +87,93 @@ export function formFields<const K extends string>(form: FormData, keys: readonl
   }
   return out;
 }
+
+/* ===================================================================== M2 == */
+
+/** Like cleanText but keeps line breaks (for notes and descriptions). */
+export function cleanMultiline(value: string): string {
+  return value
+    .split("\n")
+    .map((line) => line.replace(INVISIBLE_CHARS, "").replace(/[ \t]+/g, " ").trimEnd())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export const uuidSchema = z.uuid(err("notFound"));
+
+export const workspaceNameSchema = z
+  .string(err("workspaceNameInvalid"))
+  .transform(cleanText)
+  .pipe(z.string().min(1, err("workspaceNameInvalid")).max(60, err("workspaceNameInvalid")));
+
+export const descriptionSchema = z
+  .string()
+  .transform(cleanMultiline)
+  .pipe(z.string().max(500, err("descriptionTooLong")));
+
+export const listNameSchema = z
+  .string(err("listNameInvalid"))
+  .transform(cleanText)
+  .pipe(z.string().min(1, err("listNameInvalid")).max(40, err("listNameInvalid")));
+
+export const createWorkspaceSchema = z.object({
+  name: workspaceNameSchema,
+  description: descriptionSchema,
+  starter: z.enum(STARTER_KEYS, err("choiceInvalid")),
+  icon: z.enum(WORKSPACE_ICONS, err("choiceInvalid")),
+  color: z.enum(Object.keys(WORKSPACE_COLORS) as [keyof typeof WORKSPACE_COLORS], err("choiceInvalid")),
+  lists: z.array(listNameSchema).max(12, err("tooManyLists")),
+});
+
+export const updateWorkspaceSchema = z.object({
+  id: uuidSchema,
+  name: workspaceNameSchema,
+  description: descriptionSchema,
+  color: z.enum(Object.keys(WORKSPACE_COLORS) as [keyof typeof WORKSPACE_COLORS], err("choiceInvalid")),
+});
+
+const optionalDate = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || isIsoDate(v), err("dateInvalid"))
+  .transform((v) => (v === "" ? null : v));
+const optionalTime = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || isIsoTime(v.slice(0, 5)), err("dateInvalid"))
+  .transform((v) => (v === "" ? null : v.slice(0, 5)));
+const optionalLocalDateTime = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), err("reminderInvalid"))
+  .transform((v) => (v === "" ? null : v));
+
+export const taskTitleSchema = z
+  .string(err("titleRequired"))
+  .transform(cleanText)
+  .pipe(z.string().min(1, err("titleRequired")).max(300, err("titleTooLong")));
+
+const taskFields = {
+  workspaceId: uuidSchema,
+  listId: z.string().trim().refine((v) => v === "" || uuidSchema.safeParse(v).success, err("notFound")).transform((v) => (v === "" ? null : v)),
+  title: taskTitleSchema,
+  dueDate: optionalDate,
+  dueTime: optionalTime,
+  remindAt: optionalLocalDateTime,
+  priority: z.enum(["low", "normal", "high"], err("choiceInvalid")),
+};
+const timeNeedsDate = (v: { dueDate: string | null; dueTime: string | null }) => !(v.dueTime && !v.dueDate);
+
+export const createTaskSchema = z.object(taskFields).refine(timeNeedsDate, { ...err("timeNeedsDate"), path: ["dueTime"] });
+
+export const updateTaskSchema = z
+  .object({
+    ...taskFields,
+    id: uuidSchema,
+    notes: z.string().transform(cleanMultiline).pipe(z.string().max(5000, err("notesTooLong"))),
+  })
+  .refine(timeNeedsDate, { ...err("timeNeedsDate"), path: ["dueTime"] });
+
+/** Same-origin path for "go back" links after an action (re-uses the open-redirect guard). */
+export { safeNextPath as safeNextLocal } from "./auth-routes";

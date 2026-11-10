@@ -4,16 +4,28 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
-import { Badge } from "@/components/ui/primitives";
 import type { Dictionary, Locale } from "@/i18n";
 import { SidebarContent, type ShellUser } from "./sidebar";
+import type { SwitcherWorkspace } from "./workspace-switcher";
 
 /**
  * Responsive application frame:
  *  - lg and up: fixed 280px sidebar rail
  *  - below lg: top bar + slide-in drawer (focus-trapped dialog, Esc to close)
  */
-export function AppShell({ t, locale, user, children }: { t: Dictionary; locale: Locale; user: ShellUser; children: ReactNode }) {
+export function AppShell({
+  t,
+  locale,
+  user,
+  workspaces,
+  children,
+}: {
+  t: Dictionary;
+  locale: Locale;
+  user: ShellUser;
+  workspaces: SwitcherWorkspace[];
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -61,7 +73,7 @@ export function AppShell({ t, locale, user, children }: { t: Dictionary; locale:
     <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr]">
       {/* Desktop rail */}
       <aside className="sticky top-0 hidden h-dvh border-r border-hairline bg-bg lg:block">
-        <SidebarContent t={t} locale={locale} user={user} />
+        <SidebarContent t={t} locale={locale} user={user} workspaces={workspaces} />
       </aside>
 
       {/* Mobile top bar */}
@@ -108,7 +120,7 @@ export function AppShell({ t, locale, user, children }: { t: Dictionary; locale:
             >
               <Icon name="close" size={18} />
             </button>
-            <SidebarContent t={t} locale={locale} user={user} onNavigate={() => setOpen(false)} />
+            <SidebarContent t={t} locale={locale} user={user} workspaces={workspaces} onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}
@@ -119,7 +131,6 @@ export function AppShell({ t, locale, user, children }: { t: Dictionary; locale:
         </main>
         <footer className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 pb-8 text-xs text-text-soft sm:px-8 lg:px-12">
           <span>{t.app.tagline}</span>
-          <Badge>{t.app.milestone}</Badge>
         </footer>
       </div>
     </div>

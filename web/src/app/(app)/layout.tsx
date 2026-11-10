@@ -3,6 +3,7 @@ import { HtmlLang } from "@/components/i18n/html-lang";
 import { AppShell } from "@/components/shell/app-shell";
 import { initials } from "@/lib/format";
 import { getRequestI18n, requireOnboardedViewer } from "@/server/auth";
+import { listWorkspaces } from "@/server/workspaces";
 
 /**
  * Protected application area. The session is verified server-side with the Auth server
@@ -19,12 +20,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
 async function AuthedShell({ children }: { children: ReactNode }) {
   const viewer = await requireOnboardedViewer();
-  const { locale, t } = await getRequestI18n();
+  const [{ locale, t }, { active }] = await Promise.all([getRequestI18n(), listWorkspaces()]);
+  const workspaces = active.map((w) => ({ id: w.id, name: w.name, icon: w.icon, color: w.color }));
   const name = viewer.profile.fullName ?? viewer.email;
   return (
     <div lang={locale}>
       <HtmlLang locale={locale} />
-      <AppShell t={t} locale={locale} user={{ name, email: viewer.email, initials: initials(name) }}>
+      <AppShell t={t} locale={locale} workspaces={workspaces} user={{ name, email: viewer.email, initials: initials(name) }}>
         {children}
       </AppShell>
     </div>

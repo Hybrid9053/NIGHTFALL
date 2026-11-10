@@ -119,3 +119,41 @@
 ### D-014 — Profiles: writable columns are restricted with column grants, not only RLS · *Accepted*
 - **Reason:** RLS restricts *which rows*, not *which columns*. Column grants plus an integrity trigger stop users changing id, email or created_at even on their own row.
 - **Change from DATABASE_SCHEMA.md:** `display_name` became `full_name`. `ai_monthly_budget_usd_micros` and `default_model_id` are deferred to M3 (when budgets are enforced). `avatar_url`, `onboarded_at` and `email` were added.
+
+---
+
+## Product vision directive — 2026-11-10
+
+### D-002 (amended) — The existing Android app is preserved and independent · *Accepted (founder directive)*
+- It is not deleted, replaced, rewritten, restyled, migrated or connected to the web backend.
+- Any future sync, shared account, API integration or modernisation is a **separately approved milestone**, and must first explain how existing Android functionality and on-device data are protected.
+- *Supersedes the earlier wording "becomes an API client in Phase 7".*
+
+### D-015 — Everyday simplicity is a product requirement, not a style preference · *Accepted*
+- `UX_PRINCIPLES.md` is binding. User-facing features need the UX checklist (§8) before they are "done".
+- Consequences for existing M0/M1 UI (small, targeted changes, not rewrites):
+  - milestone codes and the "Build progress" card removed from the user interface
+  - the developer "Design system" page moved out of the user navigation (still reachable at `/design`)
+  - unbuilt sections removed from the menu
+
+### D-016 — M2 scope = Workspaces + Tasks + My Day · *Accepted (directive §4, §13 pillar order)*
+- **Alternatives:** workspaces only (the original M2), which would leave users with an empty structure and nothing to do daily.
+- **Reason:** the first thing a user must get from NIGHTFALL is "what do I need to do today?". Tasks are the simplest everyday activity.
+- AI, notes, calendar views and reminder *delivery* are explicitly **not** in M2.
+
+### D-017 — Guided workspace creation now; AI-tailored proposals later · *Accepted*
+- **M2:** "What do you want to organise?", then a familiar starting point, then a **review screen** (name and lists, all editable), then create. The user's own description is stored as the workspace description.
+- **Later (with AI):** the description generates a tailored proposal shown in the same review screen. Nothing is created without approval.
+- Healthcare starting points are excluded until a privacy/legal review; no compliance claims.
+
+### D-018 — My Day shows the user's own items across their workspaces · *Accepted*
+- Workspace isolation governs **AI context, sharing and access by other people**. My Day is the owner's own view of data they already have access to: every item is labelled with its workspace and can be filtered.
+- The AI assistant (later) will **not** read across workspaces unless the user explicitly connects them (unchanged rule).
+
+### D-019 — Lists instead of fixed modules per workspace · *Accepted*
+- Each workspace has simple, user-editable **lists** (e.g. Shop: Daily tasks, Orders & suppliers, Stock, Payments). Starting points propose lists; users rename, add or remove them.
+- **Reason:** "do not force all users into the same structure". Lists give shape without complex configuration. Richer modules (courses, documents) come in later milestones.
+
+### D-020 — Reminders stored now, delivered later · *Accepted*
+- Tasks store `remind_at` in M2 and it is shown in the UI. Sending reminders (email/push) needs a service, cost and privacy decision: a separate milestone.
+- The UI must not imply a notification will be sent before delivery exists.

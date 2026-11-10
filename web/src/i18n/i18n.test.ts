@@ -32,7 +32,7 @@ describe("i18n", () => {
     expect(locales).toEqual(["en", "sw"]);
     expect(isLocale("sw")).toBe(true);
     expect(isLocale("fr")).toBe(false);
-    expect(getDictionary("sw").nav.dashboard).toBe("Dashibodi");
+    expect(getDictionary("sw").nav.myDay).toBe("Siku Yangu");
   });
 
   it("format() fills placeholders and leaves unknown ones visible", () => {

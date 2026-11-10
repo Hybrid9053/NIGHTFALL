@@ -16,7 +16,9 @@
 | Founder's existing Next.js experience | **[FACT]** `~/ibrahybrid` uses Next.js 16.4.5, React 19.3, Tailwind v4, TypeScript 5. |
 | npm latest (2026-11-10) | **[FACT]** `next` 16.4.6, `@supabase/supabase-js` 2.119.0, `@anthropic-ai/sdk` 1.7.0, `supabase` CLI 3.1.0 |
 
-**Conflict to resolve:** the directive describes a **web platform** (Next.js + Supabase, server-held API keys, multi-user). The existing code is an **on-device Android app** that holds the API key on the phone. These are compatible as two clients of one product, but not as one codebase. See `DECISION_LOG.md` D-001/D-002.
+**Android preservation (binding, founder directive 2026-11-10):** the existing Android app stays exactly as it is: no deletion, rewrite, restyling, data migration or connection to the web backend. Web and Android coexist. Any integration is a separately approved milestone that first explains how Android functionality and on-device data are protected (D-002 amended).
+
+**Conflict to resolve (historic):** the directive describes a **web platform** (Next.js + Supabase, server-held API keys, multi-user). The existing code is an **on-device Android app** that holds the API key on the phone. These are compatible as two clients of one product, but not as one codebase. See `DECISION_LOG.md` D-001/D-002.
 
 ## 2. Architecture overview [PROPOSED]
 

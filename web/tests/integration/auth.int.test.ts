@@ -8,6 +8,7 @@ import { Browser } from "./browser";
 import {
   admin,
   BASE,
+  cleanupStaleTestUsers,
   clearMailbox,
   get,
   Jar,
@@ -71,6 +72,7 @@ async function page(path: string, jar?: Jar) {
 }
 
 beforeAll(async () => {
+  await cleanupStaleTestUsers();
   await clearMailbox();
   browser = await Browser.launch();
 }, 30_000);
@@ -94,15 +96,15 @@ describe("invite-only registration", () => {
     const { jar } = await acceptInvitation(A.email, A);
     const home = await get("/", jar);
     expect(home.status).toBe(200);
-    expect(visibleText(home.html)).toContain("Good to see you, Alice.");
+    expect(visibleText(home.html)).toMatch(/Good (morning|afternoon|evening), Alice\./); // My Day greeting
   }, 30_000);
 
   it("user B registers through a valid invitation (Swahili) and sees Swahili UI", async () => {
     const { jar } = await acceptInvitation(B.email, B);
     const home = await get("/", jar);
     expect(home.status).toBe(200);
-    expect(visibleText(home.html)).toContain("Karibu tena, Bakari.");
-    expect(visibleText(home.html)).toContain("Dashibodi");
+    expect(visibleText(home.html)).toMatch(/Habari za (asubuhi|mchana|jioni), Bakari\./);
+    expect(visibleText(home.html)).toContain("Siku Yangu");
   }, 30_000);
 
   it("an invalid invitation token cannot create an account or a session", async () => {
@@ -144,7 +146,7 @@ describe("invite-only registration", () => {
       const page = await get(p, jar);
       // Redirect happens inside the streamed (Suspense) section: no app content, redirect to /register.
       expect(page.html).toMatch(/\/register/);
-      expect(visibleText(page.html)).not.toContain("Good to see you");
+      expect(visibleText(page.html)).not.toMatch(/Good (morning|afternoon|evening)/);
       expect(page.html).not.toContain("Sign out of all devices");
     }
   }, 30_000);
@@ -422,7 +424,7 @@ describe("language", () => {
     expect((await client.from("profiles").select("locale").single()).data?.locale).toBe("sw");
     const fresh = await loginJar(A.email, A.password); // new browser, no cookie
     const home = await get("/", fresh.jar);
-    expect(visibleText(home.html)).toContain("Karibu tena, Alice.");
+    expect(visibleText(home.html)).toMatch(/Habari za (asubuhi|mchana|jioni), Alice\./);
     expect(fresh.jar.cookies.get("nf_locale")).toBe("sw");
   }, 30_000);
 });

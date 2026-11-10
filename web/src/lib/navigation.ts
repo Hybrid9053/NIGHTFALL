@@ -1,38 +1,31 @@
+import type { IconName } from "@/components/ui/icon";
 import type { Dictionary } from "@/i18n";
 
-export type NavKey = keyof Pick<Dictionary["nav"], "dashboard" | "workspaces" | "assistant" | "library" | "settings">;
+export type NavKey = keyof Pick<Dictionary["nav"], "myDay" | "tasks" | "workspaces" | "settings">;
 
 export interface NavItem {
   key: NavKey;
   href: string;
-  icon: "home" | "layers" | "sparkles" | "library" | "settings";
-  /** Milestone that makes this section functional; undefined = available now. */
-  availableIn?: string;
+  icon: IconName;
+  /** Extra path prefixes that belong to this section (e.g. /w/… belongs to Workspaces). */
+  alsoMatches?: readonly string[];
 }
 
+/** Only places that work are shown (docs/UX_PRINCIPLES.md §3). */
 export const primaryNav: readonly NavItem[] = [
-  { key: "dashboard", href: "/", icon: "home" },
-  { key: "workspaces", href: "/workspaces", icon: "layers", availableIn: "M2" },
-  { key: "assistant", href: "/assistant", icon: "sparkles", availableIn: "M3" },
-  { key: "library", href: "/library", icon: "library", availableIn: "M5" },
+  { key: "myDay", href: "/", icon: "sun" },
+  { key: "tasks", href: "/tasks", icon: "check" },
+  { key: "workspaces", href: "/workspaces", icon: "layers", alsoMatches: ["/w"] },
 ];
 
 export const secondaryNav: readonly NavItem[] = [{ key: "settings", href: "/settings", icon: "settings" }];
 
-export const roadmap = [
-  { key: "m0", status: "done" },
-  { key: "m1", status: "current" },
-  { key: "m2", status: "next" },
-  { key: "m3", status: "planned" },
-  { key: "m4", status: "planned" },
-  { key: "m5", status: "planned" },
-  { key: "m6", status: "planned" },
-  { key: "m7", status: "planned" },
-  { key: "m8", status: "planned" },
-] as const satisfies ReadonlyArray<{ key: keyof Dictionary["roadmap"]; status: "done" | "current" | "next" | "planned" }>;
+function within(pathname: string, base: string) {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
 
-/** True when `pathname` is inside the section `href`. */
-export function isActive(pathname: string, href: string): boolean {
+/** True when `pathname` is inside the section. */
+export function isActive(pathname: string, href: string, alsoMatches: readonly string[] = []): boolean {
   if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return within(pathname, href) || alsoMatches.some((p) => within(pathname, p));
 }

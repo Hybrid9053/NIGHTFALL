@@ -246,3 +246,34 @@ RLS is the **second** line. Server code also calls `requireWorkspaceAccess()` an
 - Migrations live in `web/supabase/migrations/` and are applied in order. They are never edited after being applied to a shared environment.
 - Any migration that changes or deletes existing data requires **founder approval + a fresh backup** first.
 - Every new table ships with RLS enabled, its policies and pgTAP tests in the same PR. CI fails if any `public` table has RLS disabled.
+
+---
+
+## M2 — as implemented (2026-11-10)
+Migration: `web/supabase/migrations/20261110045331_m2_workspaces_tasks.sql`. This section supersedes §3–§5 where they differ.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `workspaces` | id, owner_id → profiles, name (1–60), description (≤500), starter (`personal\|school\|university\|teaching\|business\|blank`), starter_version, icon, color (muted palette), status (`active\|archived`), archived_at, deleted_at, timestamps | Max 50 live workspaces per owner. `owner_id` and `starter` are immutable |
+| `workspace_members` | (workspace_id, user_id) PK, role `viewer<editor<owner` | Owner row created by trigger. **No user writes in M2** (no self-joining) |
+| `workspace_lists` | id, workspace_id, name (1–40), position; `unique(id, workspace_id)` | Max 30 per workspace. Replaces fixed "modules" (D-019) |
+| `tasks` | id, workspace_id, list_id, title (1–300), notes (≤5000), due_date, due_time, remind_at (stored only, D-020), priority `low\|normal\|high`, status `todo\|done`, completed_at, created_by (from the session), timestamps | Composite FK `(list_id, workspace_id)` → a list in the same workspace only. `on delete set null (list_id)` |
+| `audit_events` | id, actor_id, workspace_id (no FK), action, target_type, target_id, metadata, created_at | Append-only; written by triggers (create, rename, archive, unarchive, move_to_bin, restore, delete_permanently) |
+
+**Functions:**
+- `app.is_member(ws, min_role)` and `app.can_write(ws)`: SECURITY DEFINER, empty `search_path`. `can_write` additionally requires the workspace to be **active** and not deleted.
+- `public.create_workspace(...)`: SECURITY INVOKER (RLS applies). Creates the workspace and its lists atomically.
+
+**RLS summary:**
+
+| Table | Select | Insert | Update | Delete |
+|---|---|---|---|---|
+| workspaces | member, or owner (to see own deleted ones) | `owner_id = auth.uid()` | owner | owner, only if in the bin |
+| workspace_members | own rows / members of the same workspace | — | — | — |
+| workspace_lists | member | can_write | can_write | can_write |
+| tasks | member | can_write | can_write (old **and** new workspace) | can_write |
+| audit_events | own (`actor_id`) | — | — | — |
+
+Column grants stop users writing `owner_id`, `starter`, `created_by`, `completed_at` or audit fields.
+
+**Tests:** `web/supabase/tests/database/workspaces_rls.test.sql` (51 assertions), including a guard that **every** `public` table has RLS enabled.

@@ -1,89 +1,108 @@
 # NIGHTFALL — Product Requirements
 
-> Status: **DRAFT v0.1 — awaiting founder approval** · Written 2026-11-10
+> Status: **v0.2 — updated for the founder's product vision directive (2026-11-10)**
 > Legend used in all blueprint docs: **[FACT]** verified during inspection · **[PROPOSED]** recommendation awaiting approval · **[OPEN]** unresolved question.
 
 ---
 
 ## 1. Vision
 
-**ONE INTELLIGENCE. MULTIPLE WORKSPACES.**
+**ONE INTELLIGENCE. EVERYDAY SIMPLICITY. UNLIMITED POSSIBILITIES.**
+*(Founder directive, 2026-11-10. It replaces the earlier "One intelligence. Multiple workspaces." framing; that framing remains the structure underneath.)*
 
-NIGHTFALL is a personal intelligence platform. One person has one account and creates several independent **workspaces**, one for each responsibility (University, Development, Business, Research, Personal and others). Each workspace has its own documents, tasks, conversations, instructions and AI context. By default, nothing leaks between workspaces.
+NIGHTFALL helps **anyone** organise their life, work, knowledge and daily activities. A user needs **no IT knowledge**. If something requires reading a manual, it is a design bug.
 
-It is **not** a chatbot wrapper. The AI is one capability inside a structured environment of data the user owns: documents, courses, tasks and plans.
+> A powerful platform underneath. A simple experience on the surface. Build for humans first; technology comes second.
+
+One person has **one account** and can create several independent **workspaces** (University, Teaching, Shop, Personal…). Each has its own tasks, notes, documents and AI context, isolated by default. **My Day** brings the person's own activities together in one simple daily view.
 
 ## 2. Target users
 
-| Stage | User | Need |
-|---|---|---|
-| Goal A (now) | The founder: a university student, developer, entrepreneur and researcher in Zanzibar/Tanzania | One place for study materials, projects, business work and ideas, with an AI that answers from *their own* documents |
-| Goal B (later) | Students and lecturers | Persistent course libraries, grounded tutoring, revision tools |
-| Goal B (later) | Professionals with several roles (developer + founder + creator) | Separate, isolated contexts without separate accounts |
+| Group | Example need |
+|---|---|
+| Secondary-school students | Homework, exams, revision |
+| University students | Assignments, course materials, exams, research |
+| Teachers and lecturers | Lesson plans, marking, class activities, schedules |
+| Doctors and healthcare professionals | Organising professional activities. Clinical records **only after** a privacy/legal review (§6) |
+| Shopkeepers and small-business owners | Daily tasks, suppliers, stock, payments |
+| Entrepreneurs, freelancers, office workers | Projects, clients, meetings, deadlines |
+| Content creators, developers, other professionals | Ideas, schedules, projects |
+| Anyone | Organising everyday life |
 
-**[OPEN]** Primary market for Goal B (Tanzania/East Africa first vs. global) affects payments (mobile money vs. card), language (Swahili UI?), data-protection law and pricing.
+**Stage A (now):** the founder uses it daily. **Stage B (later):** invited, then public users. The design target from day one is the *least technical* user above.
 
 ## 3. Problems solved
 
-1. **Study material is scattered** across WhatsApp groups, Google Drive, email and downloads. Students re-upload the same PDFs to general chatbots every session.
-2. **General chatbots are not grounded.** They answer from general knowledge and rarely say which page of *your* lecture notes supports an answer.
-3. **Roles bleed together.** A single chat history mixes coursework, client work and personal notes, which is a privacy problem as well as a usability one.
-4. **Planning is disconnected from material.** Deadlines, revision schedules and the documents to revise live in different apps.
+1. **Daily life is scattered:** tasks in notebooks, reminders in WhatsApp, deadlines in one's head. People don't see "what do I need to do today?" in one place.
+2. **Productivity apps are too complicated** for ordinary people: too many settings, jargon and empty screens.
+3. **Roles blend together.** Teaching, a side business and personal life end up in one list or one chat, which is confusing and a privacy problem.
+4. **Study and work material is scattered,** and general chatbots aren't grounded in *your* documents.
+5. **AI tools require "prompting skills".** Ordinary people want to say "remind me to submit my assignment tomorrow" and have it work.
 
-## 4. Core features (full product)
+## 4. Product pillars
 
-| Area | Capability |
-|---|---|
-| Identity | Register, login, logout, password recovery, profile, sessions, data export, account deletion |
-| Workspaces | Create, rename, archive, delete, switch, appearance, templates, AI instructions per workspace |
-| AI | Provider-independent chat, model selection, conversation history, workspace instructions, usage & cost tracking |
-| Context modes | WORKSPACE (default, isolated) · PERSONAL (explicitly shared personal memories) · CONNECTED (user-selected workspaces, explicit grant) |
-| Documents | Secure upload (PDF, DOCX, PPTX, TXT; images/OCR later), extraction, search, grounded Q&A with page citations, deletion |
-| University workspace | Terms, courses, course libraries, assignments/exams, revision notes, flashcards (spaced repetition), quizzes, past papers, study plan, progress |
-| Later | Template marketplace, custom workspace builder (natural language), more providers, billing, Android/desktop clients, integrations, collaboration |
+These pillars must feel like **one product**, never separate modules.
 
-## 5. MVP scope — "NIGHTFALL Personal" (Phases 2–5)
+| # | Pillar | What it means for the user |
+|---|---|---|
+| 1 | **My Day** | Opening NIGHTFALL shows what to do today: due and overdue tasks, upcoming deadlines, reminders, progress |
+| 2 | **Workspaces** | Separate areas of life and work, each with tools that fit its purpose |
+| 3 | **AI Assistant** | Natural-language help that knows the active workspace, asks before acting and never pretends |
+| 4 | **Knowledge** | Notes, ideas, documents. "Your documents", not "knowledge repository" |
+| 5 | **Projects and Tasks** | Add a task in seconds; due dates, reminders, priorities, done |
+| 6 | **Learning and Growth** | Study tools: courses, flashcards, quizzes, study plans |
+| 7 | **Integrations** | Connecting useful services, only with permission |
 
-The MVP is complete when the founder uses it daily for university work. **In scope:**
+### Everyday activity requirements
+- **My Day:** today's tasks, overdue items, upcoming deadlines (7 days), reminders, priorities and progress. Later also scheduled events and important updates.
+- **Tasks:** quick add in ordinary language ("Pay rent tomorrow"), due date, reminder, priority, done/undone, organised by workspace and simple lists, upcoming and overdue views.
+- **Notes and ideas:** quick capture of ideas, meeting, study and work notes.
+- **Calendar and planning (architecture prepared):** daily schedules, weekly planning, important dates, recurring activities.
+- **Progress:** what's done, what remains, what's coming.
 
-1. Email/password auth, profile, sessions, password reset.
-2. Workspaces: create, rename, archive, delete, switch, set AI instructions, choose the *University* or *Blank* template.
-3. AI chat inside a workspace with one provider (Anthropic), streamed responses, saved history, per-message token/cost record, monthly spend cap.
-4. University workspace:
-   - Academic terms and courses
-   - Course document library (PDF, DOCX, PPTX, TXT)
-   - Text extraction with page numbers, full-text search
-   - Grounded Q&A with verifiable page citations
-   - Generated revision notes, flashcards with spaced repetition, and quizzes with attempt history
-   - Assignments/exams with deadlines and grades
-   - A simple study planner and progress view
-5. Personal tasks inside any workspace.
-6. Responsive web UI in the NIGHTFALL design language (desktop, tablet, phone browser).
-7. Data export (JSON + original files) and full account deletion.
+### Intelligent workspace creation
+- The user is asked **"What do you want to organise?"** and picks a familiar starting point (Personal, School, University, Teaching, Shop or business, Something else), optionally describing it in their own words.
+- NIGHTFALL proposes a name, lists and sensible defaults. **The user reviews and approves before anything is created** and can change everything later.
+- With the AI assistant (later milestone), the user's own description produces a tailored proposal. It goes through the same review-and-approve step.
+- No assumption that every teacher, doctor or shopkeeper works the same way: everything proposed is editable.
+
+### AI principles (summary; details in `AI_ARCHITECTURE.md`)
+Natural language. Always shows the active workspace. Never silently combines workspaces. Asks before consequential actions. Never claims success on failure. Explains simply. Cites sources from user documents. **Every core feature also works without AI.** AI never replaces professional judgement (medical, legal, educational, high-stakes).
+
+## 5. MVP scope — "NIGHTFALL Personal"
+
+The MVP is complete when the founder uses it daily, and a non-technical person can complete the core flows without help.
+
+1. ✅ Accounts (M1): invite-only sign-in, profile, language (EN/SW), sessions.
+2. **Workspaces + My Day + Tasks (M2):** guided workspace creation with review, simple lists per workspace, quick-add tasks with everyday-language dates, reminders stored, priorities, done/undone, My Day.
+3. Notes and ideas, weekly planning view (proposed next milestone).
+4. AI assistant with spending cap, workspace-aware, asks before acting.
+5. University workspace depth: courses, documents with cited answers, flashcards, quizzes, study plan.
+6. Responsive, accessible, bilingual UI. Data export and account deletion.
 
 ## 6. Non-goals for the MVP
 
-- Billing, subscriptions and public sign-up (the code supports multiple users and isolation, but registration stays **invite-only** until Phase 6).
-- Providers other than Anthropic (the abstraction exists, but only one adapter).
-- The custom workspace builder and the template marketplace.
-- OCR of scanned documents (planned for M4 stretch / Phase 6).
-- Collaboration or shared workspaces (the schema allows it; no UI).
-- Native mobile/desktop apps. The existing Android app is kept as a separate client; see `DECISION_LOG.md` D-002.
-- Agentic actions: the AI does not send email, modify files or call external services. It reads and suggests; the user acts.
-- Healthcare or any regulated-data workspace.
-- Any claim of regulatory compliance.
+- Billing, public sign-up, collaboration UI, the template marketplace.
+- Healthcare or any regulated-records workspace (needs a legal, technical and operational review first).
+- Sending reminders by email or push (stored now; delivery is a separate milestone).
+- Integrations with external services.
+- **Any change to the existing Android application** (see `SYSTEM_ARCHITECTURE.md` §1 and D-002).
+- Claims of regulatory compliance.
 
 ## 7. Success metrics
 
-| Metric | Target for Personal Release |
+| Metric | Target |
 |---|---|
-| Daily use | Founder uses NIGHTFALL on ≥ 5 days/week for 4 consecutive weeks |
-| Library coverage | ≥ 1 full semester of course material uploaded and indexed |
-| Grounding quality | On a 30-question self-made eval set from real course docs: ≥ 85% answers judged correct, 100% of citations point at a page that actually contains the cited text |
-| Honesty | 0 fabricated citations; questions outside the documents are answered as "general knowledge" or "not found in your materials" |
-| Isolation | 100% pass rate on cross-user/cross-workspace security tests (see `SECURITY_REQUIREMENTS.md` §9) |
-| Cost | Personal AI spend ≤ the monthly cap set by founder (proposed default USD 20) |
-| Performance | Time to first streamed token < 3 s (p50); document of 100 pages indexed < 2 min |
+| Everyday usability | A secondary-school student, a teacher and a shopkeeper each complete "create a workspace → add 3 tasks → finish one → find tomorrow's tasks" **without help** (real sessions; none held yet) |
+| Time to first task | < 60 seconds from first sign-in |
+| Daily use (founder) | ≥ 5 days/week for 4 consecutive weeks |
+| Isolation | 100% pass on cross-user / cross-workspace security tests |
+| Grounding (later) | 0 fabricated citations; ≥ 85% correct on the course eval set |
+| Cost (later) | AI spend ≤ the USD 20 monthly cap |
+
+## 7a. UX principles
+
+See **`UX_PRINCIPLES.md`**. It is binding for every milestone: plain language, guided first steps, helpful empty states, progressive disclosure, accessibility, recover-from-mistakes, and a usability checklist before a feature counts as done.
 
 ## 8. Design language (summary)
 

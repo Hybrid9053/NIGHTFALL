@@ -14,8 +14,8 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 /**
- * M0: locale is fixed to the default. In M1 it is read from the user's profile
- * (and a cookie for signed-out pages) — see docs/DEVELOPMENT_ROADMAP.md.
+ * Returns the dictionary for a locale. The request's locale is resolved in
+ * src/server/auth.ts (profile when signed in, cookie when signed out).
  */
 export function getDictionary(locale: Locale = defaultLocale): Dictionary {
   return dictionaries[locale];

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { SubmitButton } from "@/components/forms/fields";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { Badge, Card, PageHeader, SectionHeader } from "@/components/ui/primitives";
+import { Card, PageHeader, SectionHeader } from "@/components/ui/primitives";
 import { format } from "@/i18n";
-import { AI_DEFAULTS } from "@/lib/ai-config";
 import { formatDate, initials } from "@/lib/format";
 import { signOutEverywhereAction } from "@/server/actions/auth";
 import { getRequestI18n, requireOnboardedViewer } from "@/server/auth";
@@ -59,23 +58,6 @@ export default async function SettingsPage() {
           </Card>
         </section>
 
-        <section aria-labelledby="ai-h">
-          <SectionHeader id="ai-h" title={t.profile.sectionAi} />
-          <Card className="divide-y divide-hairline p-0">
-            {[
-              { label: t.profile.aiModel, value: AI_DEFAULTS.defaultModelLabel },
-              { label: t.profile.budget, value: format(t.profile.budgetValue, { amount: String(AI_DEFAULTS.monthlyBudgetUsd) }) },
-            ].map((r) => (
-              <div key={r.label} className="flex flex-col gap-2 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-                <div>
-                  <p className="text-sm text-white">{r.label}</p>
-                  <p className="text-sm text-text-soft">{r.value}</p>
-                </div>
-                <Badge>{format(t.status.comingIn, { milestone: "M3" })}</Badge>
-              </div>
-            ))}
-          </Card>
-        </section>
       </div>
     </>
   );
