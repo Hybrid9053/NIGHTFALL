@@ -96,3 +96,26 @@
 | Q7 | Typeface: **Lato** | Accepted |
 | Q9 | GitHub: private repo. **Postponed**; username to be confirmed (I-1) | Deferred |
 | Q10 | Languages: **English + Kiswahili** | Accepted |
+
+---
+
+## M1 decisions — 2026-11-10
+
+### D-011 — Invitations use Supabase's admin invite, sent from a local CLI · *Accepted (M1 implementation)*
+- **Alternatives:**
+  - (a) A custom `invitations` table plus server-side `auth.admin.createUser`. This would require the service-role key inside the Next.js server.
+  - (b) A shared invite code. Rejected by the founder.
+- **Reasons:** a per-email, single-use, expiring token that Supabase issues and verifies. The secret key stays on the admin's machine (`.env.admin.local`) and is never in the web server's environment. Public sign-up is disabled at the Auth server.
+- **Consequences:** no in-app "invite user" screen until there is an admin role (Phase 6).
+
+### D-012 — Session verification with `getUser()` in the proxy and the data-access layer · *Accepted*
+- **Context:** local testing showed that after logout, the old access token is rejected by `getUser()` (the Auth server checks the session) but would still pass a signature-only check until it expires.
+- **Decision:** use `getUser()` for every authorization decision; never use `getSession()` or user_metadata.
+- **Trade-off:** one Auth request per page load (I-17).
+
+### D-013 — Email links are exchanged on POST, not GET · *Accepted*
+- **Reason:** email security scanners pre-fetch links and would consume single-use tokens. `/auth/confirm` shows a "Continue" button that posts to a Server Action.
+
+### D-014 — Profiles: writable columns are restricted with column grants, not only RLS · *Accepted*
+- **Reason:** RLS restricts *which rows*, not *which columns*. Column grants plus an integrity trigger stop users changing id, email or created_at even on their own row.
+- **Change from DATABASE_SCHEMA.md:** `display_name` became `full_name`. `ai_monthly_budget_usd_micros` and `default_model_id` are deferred to M3 (when budgets are enforced). `avatar_url`, `onboarded_at` and `email` were added.

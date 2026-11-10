@@ -19,7 +19,8 @@ const RULES = [
   ["GitHub token", /gh[pousr]_[A-Za-z0-9]{36,}/],
   ["Voyage API key", /pa-[A-Za-z0-9_-]{40,}/],
   ["Private key block", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-  ["Generic secret assignment", /(?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["'][^"'\s]{12,}["']/i],
+  // Ignores env(...) placeholders such as supabase/config.toml's `secret = "env(NAME)"`.
+  ["Generic secret assignment", /(?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["'](?!env\()[^"'\s]{12,}["']/i],
 ];
 const FORBIDDEN_FILES = [/(^|\/)\.env(\.(?!example$)[^/]*)?$/, /\.(jks|keystore|p12|pem)$/, /(^|\/)local\.properties$/];
 const SKIP = [/^docs\//, /\.(ttf|woff2?|png|jpe?g|ico|apk|jar)$/, /package-lock\.json$/, /scripts\/check-secrets\.mjs$/];
@@ -28,8 +29,16 @@ const webDir = resolve(import.meta.dirname, "..");
 const repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: webDir }).toString().trim();
 const findings = [];
 
+// Test files contain fixture passwords for throw-away local users; only the generic
+// "secret assignment" heuristic is relaxed there — real key formats are still detected.
+const FIXTURE_FILES = [/^web\/tests\//, /\.test\.ts$/];
+
 function scanText(label, text) {
-  for (const [rule, re] of RULES) if (re.test(text)) findings.push(`${label}: ${rule}`);
+  const isFixture = FIXTURE_FILES.some((re) => re.test(label));
+  for (const [rule, re] of RULES) {
+    if (isFixture && rule === "Generic secret assignment") continue;
+    if (re.test(text)) findings.push(`${label}: ${rule}`);
+  }
 }
 
 // 1. Repository files (tracked + staged + untracked-but-not-ignored)

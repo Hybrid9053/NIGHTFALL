@@ -32,3 +32,35 @@ Completed work per milestone. Only verified, working functionality is listed.
   - `scripts/check-secrets.mjs` scans the repo and the client bundle.
 - Quality gates: `npm run check` runs typecheck, lint (0 warnings), 24 unit tests, production build and secret scan.
 - CI workflow prepared (`.github/workflows/web-ci.yml`). It is inactive until the repository is pushed.
+
+## M1 — Identity · 2026-11-10 · awaiting founder review
+
+### Infrastructure
+- Supabase CLI 3.1.0 as a dev dependency. A local stack (Postgres 17, Auth, Mailpit, Studio) runs in Docker; services M1 doesn't need (realtime, storage, edge runtime, analytics) are disabled.
+- Local auth configuration in `web/supabase/config.toml`:
+  - public sign-up disabled
+  - password minimum 10 characters with letters and digits
+  - current password required to change it
+  - 1-hour single-use email links
+  - bilingual invite and recovery email templates
+- Version-controlled migration `20261110033014_m1_identity_profiles.sql`.
+- Environment split: `.env.local` (browser-safe, loaded by Next.js) vs `.env.admin.local` (secret key, never loaded by Next.js). Both are gitignored.
+
+### Authentication
+- Invitation-only registration: `npm run invite -- email` uses the Supabase admin invite with a personal, single-use, 1-hour link. The email link opens `/auth/confirm`, and the token is exchanged only on an explicit "Continue" POST, so link scanners can't consume it. `/register` sets name, language and password.
+- Login (email + password), logout (revokes the session server-side), "sign out of all devices", forgot/reset password (no account enumeration; a reset signs out other sessions).
+- `proxy.ts` refreshes the session and redirects signed-out visitors. Every protected page and Server Action re-verifies identity with the Auth server (`getUser`).
+- Invited users who haven't finished registration can't use the app (they are redirected to `/register`).
+
+### Profiles
+- `profiles` table: id → auth.users, email, full_name, avatar_url (https only; upload in M5), locale (en|sw), timezone (default Africa/Dar_es_Salaam, IANA-validated), onboarded_at, created_at, updated_at.
+- Settings page: edit name, language and timezone; email shown read-only; initials avatar; sessions; AI defaults (display only).
+
+### Language
+- English (default) and Kiswahili for auth pages, navigation, dashboard, settings and errors.
+- Language switcher on every auth page and in the app sidebar. The choice is remembered in a cookie (signed out) and in the profile (signed in), and is applied on next login.
+
+### Security & tests
+- RLS on `profiles` (own row only), column-level grants (only name, avatar, locale, timezone and onboarded_at are writable), immutable id/created_at, no client insert or delete, `anon` has no access.
+- 31 pgTAP database tests, 36 unit tests and 30 end-to-end integration tests (two real users, real invitation emails, headless Chrome).
+- A mutation check confirmed that weakening RLS makes the tests fail.

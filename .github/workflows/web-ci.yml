@@ -26,3 +26,31 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run check
+
+  identity:
+    # M1: database (pgTAP) + end-to-end identity tests against a local Supabase in Docker.
+    runs-on: ubuntu-latest
+    needs: check
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx supabase start
+      - name: Write local-only env files (CI throwaway stack)
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY|MAILPIT_URL)=')"
+          printf 'NEXT_PUBLIC_SITE_URL=http://localhost:3000\nNEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$API_URL" "$PUBLISHABLE_KEY" > .env.local
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nSUPABASE_SECRET_KEY=%s\nSUPABASE_MAILPIT_URL=%s\n' "$API_URL" "$SECRET_KEY" "$MAILPIT_URL" > .env.admin.local
+      - run: npm run test:db
+      - run: npm run build
+      - run: |
+          npx next start -p 3100 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/login && break; sleep 1; done
+      - run: NF_BASE_URL=http://localhost:3100 npm run test:int

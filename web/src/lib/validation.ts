@@ -1,0 +1,87 @@
+import { z } from "zod";
+import type { ErrorKey } from "@/i18n/en";
+import { locales } from "@/i18n";
+
+/**
+ * Input validation for every auth/profile Server Action (docs/SECURITY_REQUIREMENTS.md §7).
+ * Messages are i18n ErrorKeys, translated in the UI. Pure — safe to unit test.
+ * The database repeats the critical constraints (check constraints + trigger).
+ */
+const err = (key: ErrorKey) => ({ message: key });
+
+/** C0/C1 controls, zero-width chars and bidi overrides (written as escapes on purpose). */
+const INVISIBLE_CHARS = new RegExp("[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069]", "g");
+
+/** Remove control characters and collapse whitespace (names are displayed in the UI). */
+export function cleanText(value: string): string {
+  return value.replace(INVISIBLE_CHARS, "").replace(/\s+/g, " ").trim();
+}
+
+export const emailSchema = z
+  .string(err("invalidEmail"))
+  .trim()
+  .toLowerCase()
+  .max(254, err("invalidEmail"))
+  .pipe(z.email(err("invalidEmail")));
+
+/** Login: only presence is checked — never reveal password rules on the sign-in form. */
+export const loginPasswordSchema = z.string(err("passwordRequired")).min(1, err("passwordRequired")).max(200, err("passwordRequired"));
+
+/** New passwords: mirrors Supabase config (min 10, letters + digits). bcrypt uses 72 bytes max. */
+export const newPasswordSchema = z
+  .string(err("passwordTooShort"))
+  .min(10, err("passwordTooShort"))
+  .refine((p) => new TextEncoder().encode(p).length <= 72, err("passwordTooLong"))
+  .refine((p) => /\p{L}/u.test(p) && /\d/.test(p), err("passwordWeak"));
+
+export const fullNameSchema = z
+  .string(err("nameInvalid"))
+  .transform(cleanText)
+  .pipe(z.string().min(1, err("nameInvalid")).max(100, err("nameInvalid")));
+
+export const localeSchema = z.enum(locales, err("localeInvalid"));
+
+let tzCache: Set<string> | null = null;
+export function isValidTimezone(tz: string): boolean {
+  tzCache ??= new Set(Intl.supportedValuesOf("timeZone"));
+  return tzCache.has(tz) || tz === "UTC";
+}
+export const timezoneSchema = z.string(err("timezoneInvalid")).max(64, err("timezoneInvalid")).refine(isValidTimezone, err("timezoneInvalid"));
+
+export const loginSchema = z.object({ email: emailSchema, password: loginPasswordSchema });
+export const forgotSchema = z.object({ email: emailSchema });
+
+const passwordsMatch = (v: { password: string; confirmPassword: string }) => v.password === v.confirmPassword;
+const mismatch = { ...err("passwordMismatch"), path: ["confirmPassword"] };
+
+export const resetPasswordSchema = z
+  .object({ password: newPasswordSchema, confirmPassword: z.string() })
+  .refine(passwordsMatch, mismatch);
+
+export const registerSchema = z
+  .object({ fullName: fullNameSchema, locale: localeSchema, password: newPasswordSchema, confirmPassword: z.string() })
+  .refine(passwordsMatch, mismatch);
+
+export const profileSchema = z.object({ fullName: fullNameSchema, locale: localeSchema, timezone: timezoneSchema });
+
+export type FieldErrors = Partial<Record<string, ErrorKey>>;
+
+/** Flatten a Zod error into { field: firstErrorKey }. */
+export function fieldErrors(error: z.ZodError): FieldErrors {
+  const out: FieldErrors = {};
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? "form");
+    out[field] ??= issue.message as ErrorKey;
+  }
+  return out;
+}
+
+/** Read named string fields from FormData (missing → empty string, files rejected). */
+export function formFields<const K extends string>(form: FormData, keys: readonly K[]): Record<K, string> {
+  const out = {} as Record<K, string>;
+  for (const k of keys) {
+    const v = form.get(k);
+    out[k] = typeof v === "string" ? v : "";
+  }
+  return out;
+}

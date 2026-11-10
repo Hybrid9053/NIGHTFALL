@@ -4,12 +4,19 @@
 |---|---|---|---|
 | I-1 | GitHub remote not set up (postponed by founder). The username to use must be confirmed: the local Git identity and all existing remotes use **Hybrid9053**, but the M0 instruction said **Hybrid5390**. | Medium (no off-machine backup yet) | When the founder resumes GitHub: verify the account, create a private repo, push |
 | I-2 | No off-machine backup of `~/nightfall` until a remote exists | Medium | I-1, or an encrypted local backup copy |
-| I-3 | CSP allows `'unsafe-inline'` scripts (Next.js inline bootstrap) | Low | Nonce-based CSP via `proxy.ts` (M1, alongside auth) |
+| I-3 | CSP allows `'unsafe-inline'` scripts (Next.js inline bootstrap). Not done in M1: a nonce CSP makes every page fully dynamic, which conflicts with partial prerendering | Low | Re-evaluate before Personal Release (M5/Phase 5) |
 | I-4 | Kiswahili strings are first-draft translations | Low | Native-speaker review before the Personal Release |
 | I-5 | Secret scanning uses a custom script instead of gitleaks (not installed; installation needs approval) | Low | Approve gitleaks + a pre-commit hook, or keep the script |
 | I-6 | `npm audit`: 7 moderate advisories in **dev-only** tooling; production dependencies: 0 | Low | Re-check on the next dependency update; do not `--force` |
 | I-7 | npm 12 blocked install scripts (e.g. esbuild postinstall). Tests and build work without them | Info | Approve specific scripts only if something breaks (`npm install-scripts ls`) |
-| I-8 | Supabase local stack not initialised in M0 (deferred to keep M0 focused on product UI) | Info | `npx supabase init` + `supabase start` at the start of M1 |
-| I-9 | Playwright not installed. Visual checks were done with headless Chrome screenshots; no E2E tests yet | Low | Add Playwright E2E in M1 (needs approval to install) |
+| I-8 | ~~Supabase local stack not initialised~~ | — | **Resolved in M1** |
+| I-9 | No Playwright. M1 E2E tests use a small Chrome DevTools Protocol driver (`web/tests/integration/browser.ts`) | Low | Adopt Playwright if UI tests grow (needs approval) |
 | I-10 | Android app not yet moved to `android/` (kept at the root to avoid risk) | Info | Optional. Revisit when convenient; `git mv` makes it reversible |
-| I-11 | Locale is fixed to English at runtime. The Kiswahili dictionary exists but there is no switcher | Info | Locale from profile/cookie in M1 |
+| I-11 | ~~Locale fixed to English~~ | — | **Resolved in M1** (profile + cookie) |
+| I-12 | Without JavaScript, forms still work (submit, redirects, sessions) but **error messages are not shown** after a failed submit (Next.js Cache Components limitation for `useActionState` without JS) | Low | Acceptable for now; revisit if no-JS support matters |
+| I-13 | `<html lang>` is "en" in the initial HTML and switched to the user's language on hydration. Content wrappers carry the correct `lang` immediately | Low | Locale-aware root layout if Next.js adds a static-shell-friendly way |
+| I-14 | Email change and avatar upload are not implemented (fields exist; email read-only) | Info | Avatar with Storage (M5); email change later |
+| I-15 | Local email links expire after 1 hour (Supabase `otp_expiry` applies to both invites and recoveries) | Info | Consider a longer invite window when production SMTP is configured |
+| I-16 | Production auth settings (SMTP, rate limits, MFA, leaked-password protection, site URL) are **not configured**. Local only | Medium (before deploy) | Configure and review before any production deployment |
+| I-17 | The proxy calls the Auth server on every page request (`getUser`) to reject revoked sessions immediately | Info | Fine at personal scale; consider `getClaims` + short JWT expiry if latency matters |
+| I-18 | Your `next dev` server on :3000 was running during M1 development. Restart it to pick up M1 (it needs `.env.local` and a running Supabase) | Info | `npm run db:start && npm run dev` |

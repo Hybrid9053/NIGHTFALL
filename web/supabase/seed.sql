@@ -1,0 +1,3 @@
+-- NIGHTFALL local seed.
+-- Intentionally empty: no fake users or data are seeded.
+-- Create real local accounts with `npm run invite -- you@example.com` (see web/README.md).

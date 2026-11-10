@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:32px;background:#000;color:#e5e5e5;font-family:Lato,Helvetica,Arial,sans-serif">
+    <p style="letter-spacing:.4em;color:#c0c0c0;font-size:12px">NIGHTFALL</p>
+    <h1 style="font-weight:300;color:#fff">Reset your password</h1>
+    <p style="color:#a6a6a6">We received a request to reset the password for {{ .Email }}. This link expires in 1 hour and can be used once.</p>
+    <p style="color:#a6a6a6">Tumepokea ombi la kubadilisha nenosiri lako. Kiungo hiki kinaisha muda baada ya saa 1.</p>
+    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#c0c0c0;color:#000;text-decoration:none">Choose a new password</a></p>
+    <p style="color:#6e6e6e;font-size:12px">If you did not request this, you can ignore this email — your password will not change.</p>
+  </body>
+</html>

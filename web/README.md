@@ -1,53 +1,96 @@
 # NIGHTFALL — web
 
-The NIGHTFALL web platform (Next.js 16 · React 19 · TypeScript · Tailwind CSS v4).
+The NIGHTFALL web platform (Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Supabase).
 Product and architecture docs live in [`../docs`](../docs). The Android app lives at the repository root and is independent of this folder.
 
-**Current milestone: M0 Foundation.** It covers the design system, application shell, navigation, workspace template registry, i18n (English/Kiswahili) and quality gates. There are no accounts, database or AI calls yet.
+**Current milestone: M1 Identity.** It covers invitation-only accounts, login, logout, password reset, profiles, English/Kiswahili and server-side authorization with Postgres RLS. There are no workspaces or AI yet (M2/M3).
+
+---
 
 ## Requirements
 - Node.js ≥ 20.9 (developed on Node 24) and npm
-- No environment variables are needed for M0. See `.env.example` for the names later milestones use.
+- Docker (for the local Supabase stack)
+- Google Chrome or Chromium (only for the integration tests' real-browser checks)
 
-## Run locally
+## First-time setup
 ```bash
 cd ~/nightfall/web
-npm install        # first time only
+npm install
+npm run db:start          # starts local Supabase in Docker and applies supabase/migrations
+```
+Then create the two env files from the running stack. Both are gitignored; never commit them.
+```bash
+npx supabase status -o env   # shows API_URL, PUBLISHABLE_KEY, SECRET_KEY, MAILPIT_URL
+```
+| File | Contents | Loaded by |
+|---|---|---|
+| `.env.local` | `NEXT_PUBLIC_SITE_URL=http://localhost:3000`<br>`NEXT_PUBLIC_SUPABASE_URL=<API_URL>`<br>`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY>` | Next.js (browser-safe values only) |
+| `.env.admin.local` | `NEXT_PUBLIC_SUPABASE_URL=<API_URL>`<br>`SUPABASE_SECRET_KEY=<SECRET_KEY>`<br>`SUPABASE_MAILPIT_URL=<MAILPIT_URL>` | `npm run invite` and `npm run test:int` only. **Never loaded by Next.js** |
+
+## Run NIGHTFALL
+```bash
+npm run db:start   # if not already running
 npm run dev        # http://localhost:3000
 ```
-Production-mode check:
-```bash
-npm run build && npm run start   # http://localhost:3000
-```
 
-## Quality gates
+## Create an account (invitation-only)
+Public sign-up is disabled. To invite someone, including yourself:
+```bash
+npm run invite -- you@example.com
+```
+1. Open the local inbox (Mailpit) at **http://127.0.0.1:54324** and open "Your NIGHTFALL invitation".
+2. Click **Accept invitation**, then press **Continue**. The token is only used when you press the button.
+3. Choose your name, language and password (≥ 10 characters, letters and numbers). You land on the dashboard.
+
+Each link is personal (bound to one email), single-use and expires after 1 hour. Running the command again for an address that has not registered yet sends a fresh link. The script refuses non-local Supabase URLs unless `--allow-remote` is passed.
+
+## Local Supabase
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | Generates Next.js route types, then `tsc --noEmit` (strict) |
-| `npm run lint` | ESLint (Next core-web-vitals + TS), zero warnings allowed. Bans the Supabase admin client and `NEXT_PUBLIC_*SECRET*` variables in `src/` |
-| `npm run test` | Vitest: design-token parity + WCAG AA contrast, i18n key/placeholder parity, templates, navigation, AI defaults |
-| `npm run build` | Production build |
-| `npm run check:secrets` | Scans repo files and the built client bundle for credentials (prints paths only) |
-| `npm run check` | All of the above, in order. Run before every commit |
+| `npm run db:start` | Start the stack (Postgres :54322, API :54321, Studio :54323, Mailpit :54324) |
+| `npm run db:stop` | Stop the containers. Data is kept in Docker volumes |
+| `npm run db:status` | Show URLs and keys |
+| `npm run db:reset` | **Destroys local data**, then re-applies all migrations and `seed.sql` (empty) |
+| `npx supabase migration new <name>` | Create a new migration in `supabase/migrations/` |
 
-## Structure
+Local auth settings are in `supabase/config.toml`: sign-up disabled, min password 10 + letters/digits, current password required to change it, 1-hour email links, bilingual email templates in `supabase/templates/`.
+
+## Quality gates
+| Command | What it does | Needs |
+|---|---|---|
+| `npm run check` | Typecheck → lint (0 warnings) → unit tests → build → secret scan | nothing |
+| `npm run test:db` | pgTAP database security tests (RLS, privileges, triggers) | `db:start` |
+| `npm run test:int` | End-to-end identity tests: real invitations, 2 users, sessions, a real headless Chrome | `db:start` + a running app (set `NF_BASE_URL`, default `http://localhost:3100`) |
+
+Full run:
+```bash
+npm run check && npm run test:db
+npm run start -- -p 3100 &        # production server for the integration tests
+NF_BASE_URL=http://localhost:3100 npm run test:int
+```
+The integration tests create throw-away users `*.@test.local` and delete them afterwards.
+
+## Structure (M1 additions)
 ```
 src/
-  app/                  routes (App Router)
-    (app)/              signed-in area with the app shell
-      page.tsx          dashboard
-      workspaces/ assistant/ library/ settings/ design/
-    fonts/              Lato (SIL OFL), same files as the Android app
-    globals.css         design tokens (Tailwind @theme)
-  components/
-    brand/ ui/ shell/ workspaces/
-  design/tokens.ts      token source of truth (+ tests)
-  i18n/                 en (reference) + sw dictionaries
-  lib/                  navigation, workspace templates, AI defaults
-scripts/check-secrets.mjs
+  proxy.ts                    session refresh + redirect signed-out visitors (getUser)
+  server/auth.ts              identity data-access layer: getViewer / requireViewer / requireOnboardedViewer
+  server/actions/auth.ts      login, logout, sign-out-everywhere, forgot/reset password, invite confirm, register
+  server/actions/profile.ts   profile update, language switch
+  lib/supabase/               user-scoped server client (publishable key only)
+  lib/validation.ts           Zod schemas (→ i18n error keys)
+  app/(auth)/                 login, forgot-password, reset-password, register, auth/confirm
+  app/(app)/                  protected app (dashboard, settings, …)
+  components/auth|forms|i18n|profile
+supabase/
+  migrations/                 version-controlled schema (profiles + RLS)
+  tests/database/             pgTAP tests
+  templates/                  invite + recovery emails (EN/SW)
+tests/integration/            end-to-end identity tests (HTTP + headless Chrome via CDP)
+scripts/invite.mjs            admin-only invitation CLI
 ```
 
 ## Security rules (summary)
-- Never commit `.env*` files (gitignored). Never prefix a secret with `NEXT_PUBLIC_`.
-- The Supabase service-role/secret key is only ever used by the future `worker/`. ESLint enforces this for `src/`.
-- Security headers (CSP, frame-ancestors, nosniff, HSTS in production) are set in `next.config.ts`.
+- The browser and the Next.js server only ever hold the **publishable** key. The secret key lives in `.env.admin.local`, used by the invite CLI and the tests.
+- Identity is always taken from the Auth server (`getUser()`), never from client input. Every page and Server Action re-checks it, and Postgres RLS enforces it again.
+- ESLint forbids the admin client and `NEXT_PUBLIC_*SECRET*` variables under `src/`. `npm run check:secrets` scans the repo and the client bundle.

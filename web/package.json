@@ -10,12 +10,22 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:secrets"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:secrets",
+    "test:db": "supabase test db",
+    "test:int": "node --env-file=.env.local --env-file=.env.admin.local ./node_modules/vitest/vitest.mjs run -c vitest.integration.config.mts",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:status": "supabase status",
+    "db:reset": "supabase db reset",
+    "invite": "node --env-file=.env.admin.local scripts/invite.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -24,6 +34,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "supabase": "^3.1.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^3.2.7"

@@ -17,12 +17,12 @@ export const primaryNav: readonly NavItem[] = [
   { key: "library", href: "/library", icon: "library", availableIn: "M5" },
 ];
 
-export const secondaryNav: readonly NavItem[] = [{ key: "settings", href: "/settings", icon: "settings", availableIn: "M1" }];
+export const secondaryNav: readonly NavItem[] = [{ key: "settings", href: "/settings", icon: "settings" }];
 
 export const roadmap = [
-  { key: "m0", status: "current" },
-  { key: "m1", status: "next" },
-  { key: "m2", status: "planned" },
+  { key: "m0", status: "done" },
+  { key: "m1", status: "current" },
+  { key: "m2", status: "next" },
   { key: "m3", status: "planned" },
   { key: "m4", status: "planned" },
   { key: "m5", status: "planned" },
