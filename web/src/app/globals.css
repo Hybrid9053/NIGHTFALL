@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/*
+ * NIGHTFALL design system — tokens (keep in sync with src/design/tokens.ts;
+ * enforced by src/design/tokens.test.ts).
+ * Pure black, silver/platinum accents, restrained motion.
+ */
+@theme {
+  --color-bg: #000000;
+  --color-surface: #101010;
+  --color-surface-raised: #181818;
+  --color-hairline: #262626;
+  --color-hairline-strong: #3a3a3a;
+  --color-silver: #c0c0c0;
+  --color-platinum: #e5e5e5;
+  --color-white: #ffffff;
+  --color-text-soft: #a6a6a6;
+  --color-text-muted: #6e6e6e;
+  --color-danger: #e08a84;
+  --color-success: #9fc5a8;
+
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-platinum);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-silver);
+    color: var(--color-bg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-silver);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline-strong) transparent;
+  }
+}
+
+@layer components {
+  /* Metallic sheen — primary actions and the logo only. */
+  .nf-sheen {
+    background-image: linear-gradient(135deg, #f4f4f4 0%, #b8b8b8 55%, #8e8e8e 100%);
+  }
+  .nf-sheen-text {
+    background-image: linear-gradient(135deg, #f4f4f4 0%, #c8c8c8 50%, #8e8e8e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nf-card {
+    background-image: linear-gradient(180deg, #151515 0%, #0e0e0e 100%);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

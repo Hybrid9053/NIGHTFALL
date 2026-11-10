@@ -79,3 +79,20 @@
 | Q8 | Target market for Goal B: Tanzania/East Africa first (Swahili, mobile money, PDPA) or global? | Phase 6 | No |
 | Q9 | GitHub repo: private under `Hybrid9053`? | M0 | **Yes, for M0** |
 | Q10 | University content languages: English only, or Swahili too (affects FTS config)? | M5 | By M5 |
+
+---
+
+## Founder decisions — 2026-11-10 (M0 approval)
+
+| Ref | Decision | Status |
+|---|---|---|
+| D-001 | Local Git in `~/nightfall`: **Accepted**. Android **stays at the root** for now; the web app is isolated in `web/` (option b). Moving to `android/` is deferred (I-10). | Accepted (modified) |
+| D-002 | Android app preserved and frozen; becomes an API client in Phase 7 | Accepted |
+| D-003…D-010 | Architecture direction approved | Accepted |
+| Q2 | Default AI model: **Claude Sonnet 5.5** | Accepted |
+| Q3 | **USD 20** monthly hard budget, enforced before every API call | Accepted |
+| Q4 | Supabase **Free** for development/testing only. No irreplaceable data until backup + restore is verified; review the upgrade before production | Accepted |
+| Q5 | Background worker runs **locally on the Kali machine** initially | Accepted |
+| Q7 | Typeface: **Lato** | Accepted |
+| Q9 | GitHub: private repo. **Postponed**; username to be confirmed (I-1) | Deferred |
+| Q10 | Languages: **English + Kiswahili** | Accepted |
