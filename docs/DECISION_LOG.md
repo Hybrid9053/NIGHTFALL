@@ -157,3 +157,33 @@
 ### D-020 — Reminders stored now, delivered later · *Accepted*
 - Tasks store `remind_at` in M2 and it is shown in the UI. Sending reminders (email/push) needs a service, cost and privacy decision: a separate milestone.
 - The UI must not imply a notification will be sent before delivery exists.
+
+---
+
+## M3 decisions — 2026-11-10
+
+### D-021 — One `activities` table for all activity types (evolved from `tasks`) · *Accepted*
+- **Alternatives:** separate tables for events, reminders, etc. (duplicated logic and RLS); a parallel new table (duplicate structure, data migration).
+- **Decision:** rename `tasks` → `activities`, add `type`, times, timezone, recurrence and reminder state. Existing data is kept.
+- **Recurring activities** are a *repeat setting* on any activity type (task, reminder, event, deadline, goal), not a sixth type. A repeating activity is one row that moves to its next date when completed, and the schedule shows its future dates. This avoids the "type vs. repeat" confusion for users ("a repeating event" is still an event). **Open:** confirm this interpretation of "Recurring activity" (directive §3).
+
+### D-022 — Reminder delivery = inside NIGHTFALL while it is open (the only verifiable channel today) · *Accepted*
+- **Context:** there is no email provider, no push service and no deployed background worker. Buying or deploying one is out of scope.
+- **Decision:**
+  - The reminder bell asks the server every minute and when the window gets focus. The database marks due reminders delivered **exactly once** (`claim_due_reminders`), so two devices or tabs never duplicate one.
+  - Newly due reminders can also show a **browser pop-up while NIGHTFALL is open**, if the user allows it.
+  - Missed reminders (app was closed) appear on next open, marked as late.
+- **Not provided (stated plainly in the UI):** email, phone push, or anything while NIGHTFALL is closed. Those need a service plus a worker (future milestone: cost and privacy decision).
+
+### D-023 — Times are wall-clock in the activity's timezone and shown in the viewer's timezone · *Accepted*
+- Each activity stores its `time_zone` (the creator's profile zone, default Africa/Dar_es_Salaam). Reminders are absolute instants.
+- Schedule and My Day convert to the **viewer's** profile timezone. All-day items keep their date.
+
+### D-024 — M2 account-deletion defect fixed inside the M3 migration · *Accepted*
+- Found during M3 inspection: users who had created tasks could not be deleted. It is not an access-control problem.
+- Fixed by `owner_id … on delete cascade` and a trigger that no longer fights FK actions. Regression tested.
+
+### D-025 — My Day sections · *Accepted*
+- Overdue · Today (the schedule first, by time) · Important (high/urgent, next 14 days or undated) · Coming up (7 days) · Anytime (newest undated, max 5 — added after a walkthrough showed undated items "disappearing") · Done today.
+- Plus progress, reminders, workspace and type filters, and workspace shortcuts.
+- **No AI entry point** until the AI exists (UX principle: show only what works).

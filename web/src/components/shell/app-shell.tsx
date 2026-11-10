@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import type { Dictionary, Locale } from "@/i18n";
+import { ReminderBell } from "@/components/activities/reminder-bell";
 import { SidebarContent, type ShellUser } from "./sidebar";
 import type { SwitcherWorkspace } from "./workspace-switcher";
 
@@ -124,6 +125,11 @@ export function AppShell({
           </div>
         </div>
       )}
+
+      {/* one reminder bell (one poller): top-right on every screen size */}
+      <div className="fixed right-2 top-1.5 z-40 lg:right-6 lg:top-5">
+        <ReminderBell t={t} locale={locale} />
+      </div>
 
       <div className="flex min-w-0 flex-col">
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 lg:px-12 lg:py-14">

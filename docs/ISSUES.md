@@ -21,9 +21,15 @@
 | I-17 | The proxy calls the Auth server on every page request (`getUser`) to reject revoked sessions immediately | Info | Fine at personal scale; consider `getClaims` + short JWT expiry if latency matters |
 | I-18 | Your `next dev` server on :3000 was running during M1 development. Restart it to pick up M1 (it needs `.env.local` and a running Supabase) | Info | `npm run db:start && npm run dev` |
 | I-19 | "Not found" for foreign/unknown workspace ids returns HTTP 200 with a 404 marker (Next.js streams the page before access is decided). No data leaks (tested) | Low | Acceptable; revisit if a strict 404 status is needed |
-| I-20 | Reminders are stored, not delivered (no email/push yet). The UI says so | Info | Reminder delivery milestone (needs a service, cost and privacy decision) |
+| I-20 | Reminders are delivered **only inside NIGHTFALL while it is open** (bell + optional browser pop-up). No email or phone push; nothing while the app is closed (shown as late on next open) | Medium | Delivery milestone: email provider and/or Web Push + background worker (cost and privacy decision) |
 | I-21 | Recently deleted workspaces are not auto-purged after 30 days yet (manual "Delete forever" works) | Low | Scheduled purge job (worker milestone) |
 | I-22 | Membership management (sharing a workspace) has no UI. Roles exist and are tested | Info | Collaboration milestone |
 | I-23 | The quick-add date parser can match a weekday inside product names (e.g. "monday.com"). The preview chip and "Don't use this date" undo cover it | Low | Accept; consider a smarter parser with the AI assistant |
-| I-24 | Task lists load at most 1,000 open tasks + 14 days of done tasks per view | Low | Pagination when a real user approaches it |
+| I-24 | Activity views load at most 2,000 activities (open + closed in the last 14 days) | Low | Pagination when a real user approaches it |
 | I-25 | **No real usability sessions held yet.** Only developer walkthroughs (UX_PRINCIPLES.md §9) | Medium (before public release) | Sessions with a student, a teacher and a shopkeeper |
+| I-26 | "Recurring activity" is a repeat setting on any type, not a sixth type (D-021) | Info | Confirm with the founder |
+| I-27 | A repeating activity is one row: past occurrences aren't kept individually (only a completion count and last completion) | Low | Occurrence history if users need it |
+| I-28 | Monthly repeats clamp to month end and then keep that day (31 Jan → 28 Feb → 28 Mar), the same as the database | Low | Anchor-day recurrence later |
+| I-29 | The full dictionary is sent to the browser on each page (example placeholder texts included) | Low | Per-page dictionary subsets if page weight matters |
+| I-30 | Workspace activities keep the creator's timezone; viewers in another zone see converted times (tested). All-day items never shift | Info | — |
+| I-31 | The personal invite for "you@example.com" (README example) exists in the local database, unregistered | Info | Remove if not wanted |

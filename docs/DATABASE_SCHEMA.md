@@ -277,3 +277,47 @@ Migration: `web/supabase/migrations/20261110045331_m2_workspaces_tasks.sql`. Thi
 Column grants stop users writing `owner_id`, `starter`, `created_by`, `completed_at` or audit fields.
 
 **Tests:** `web/supabase/tests/database/workspaces_rls.test.sql` (51 assertions), including a guard that **every** `public` table has RLS enabled.
+
+---
+
+## M3 — Unified activities, as implemented (2026-11-10)
+Migration: `web/supabase/migrations/20261110060214_m3_activities.sql`. The M2 `tasks` table was **renamed and evolved in place** into `activities`: no duplicate structure, existing rows kept.
+
+| Column | Notes |
+|---|---|
+| id, workspace_id (**nullable** = personal), list_id, owner_id → profiles **on delete cascade** | owner_id always from the session (trigger); immutable |
+| type `task\|reminder\|event\|deadline\|goal` | |
+| title (1–300), notes (≤5000) | |
+| activity_date, start_time, end_time, time_zone | Wall-clock date/times in `time_zone` (the creator's profile zone). Shown in the viewer's zone |
+| status `todo\|in_progress\|done\|cancelled`, completed_at | completed_at maintained by trigger |
+| priority `low\|normal\|high\|urgent` | |
+| repeat `none\|daily\|weekdays\|weekly\|monthly\|yearly`, repeat_until, completed_count, last_completed_at | A repeating activity is **one row** that moves to its next date when completed |
+| remind_at (instant), reminder_state `none\|scheduled\|delivered\|dismissed`, reminder_delivered_at, reminder_dismissed_at | State machine in the trigger. A changed time is rescheduled |
+| created_at, updated_at | |
+
+**Constraints:**
+- the end time is after the start time
+- a time needs a date
+- a repeat needs a date
+- `repeat_until` is on or after the date
+- a personal activity can't use a list
+- `remind_at` and `reminder_state` must be consistent
+- the timezone must be a valid IANA zone (trigger)
+
+**Functions** (all SECURITY INVOKER except the trigger):
+- `next_occurrence(date, rule)`
+- `complete_activity(id)`: atomic; repeating activities move past today and their reminder moves with them
+- `claim_due_reminders()`: marks due reminders delivered **exactly once**, even with concurrent callers
+
+**RLS:**
+
+| | Select | Insert / Update / Delete |
+|---|---|---|
+| Personal (`workspace_id is null`) | owner | owner |
+| Workspace | `app.is_member` | `app.can_write` (editor/owner, active workspace) |
+
+Column grants exclude `owner_id`, the timestamps and the delivery times.
+
+**M2 defect fixed here:** `tasks.created_by … on delete set null` collided with the integrity trigger, so **deleting a user who had created tasks failed**. Ownership is now `owner_id … on delete cascade`. A regression test and the end-to-end cleanup assert that deletion succeeds.
+
+**Tests:** `web/supabase/tests/database/activities_rls.test.sql` (47 assertions), covering personal vs workspace, two users plus a viewer, recurrence, reminders and account deletion.

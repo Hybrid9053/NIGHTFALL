@@ -47,7 +47,7 @@ const waitText = (s: string, timeout = 10_000) =>
 const inputValues = (sel: string) => browser.eval<string[]>(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e) => e.getClientRects().length).map((e) => e.value)`);
 
 
-const QA = "form input[placeholder^='Add a task'], form input[placeholder^='Ongeza kazi']";
+const QA = "form input[placeholder^='What do you need to do'], form input[placeholder^='Unahitaji kufanya nini']";
 /** Type into the visible quick-add box and wait until the form holds exactly `title`. */
 async function typeTask(text: string, title: string) {
   await browser.typeInto(QA, text);
@@ -111,12 +111,12 @@ describe("beginner scenario: a shopkeeper on a phone", () => {
     await waitText("Due Tomorrow");
     await shot("3-quick-add-mobile");
     await pressAdd();
-    await waitText("Task added.");
+    await waitText("Added.");
     await waitText("Order sugar from the supplier");
-    const { data } = await admin.from("tasks").select("title, due_date, created_by").eq("workspace_id", state.shopId);
+    const { data } = await admin.from("activities").select("title, activity_date, owner_id").eq("workspace_id", state.shopId);
     expect(data).toHaveLength(1);
     expect(data![0].title).toBe("Order sugar from the supplier");
-    expect(data![0].created_by).toBe(state.a);
+    expect(data![0].owner_id).toBe(state.a);
   }, 30_000);
 
   it("can undo the date that was understood", async () => {
@@ -127,9 +127,9 @@ describe("beginner scenario: a shopkeeper on a phone", () => {
     await typeTask("Read the book Today Matters", "Read the book Today Matters"); // after undo: full text is kept
     await pressAdd();
     await waitText("Read the book Today Matters");
-    const { data } = await admin.from("tasks").select("title, due_date").eq("workspace_id", state.shopId).eq("title", "Read the book Today Matters");
+    const { data } = await admin.from("activities").select("title, activity_date").eq("workspace_id", state.shopId).eq("title", "Read the book Today Matters");
     expect(data, "exactly one task saved").toHaveLength(1);
-    expect(data![0].due_date).toBeNull();
+    expect(data![0].activity_date).toBeNull();
   }, 30_000);
 
   it("uses More options: list + high priority + reminder", async () => {
@@ -143,21 +143,21 @@ describe("beginner scenario: a shopkeeper on a phone", () => {
     await browser.waitFor(`[...document.querySelectorAll('input[name="priority"]')].some((e) => e.value === "high")`);
     await pressAdd();
     await waitText("Count rice bags");
-    const { data } = await admin.from("tasks").select("list_id, priority, remind_at").eq("workspace_id", state.shopId).eq("title", "Count rice bags");
+    const { data } = await admin.from("activities").select("list_id, priority, remind_at").eq("workspace_id", state.shopId).eq("title", "Count rice bags");
     expect(data).toEqual([{ list_id: stockId, priority: "high", remind_at: "2030-01-15T06:00:00+00:00" }]); // 09:00 in Dar es Salaam
     await shot("4-workspace-mobile");
   }, 30_000);
 
-  it("My Day shows the task under the next 7 days, labelled with its workspace; ticking it counts as progress", async () => {
+  it("My Day shows the task under Coming up, labelled with its workspace; ticking it counts as progress", async () => {
     await browser.goto(`${BASE}/`);
-    await waitText("Next 7 days");
+    await waitText("Coming up");
     const text = await browser.text();
     expect(text).toContain("Order sugar from the supplier");
     expect(text).toContain("Mama Amina's Shop"); // workspace label
     await browser.clickText("Mark “Order sugar from the supplier” as done");
     await waitText("1 of 1 done today", 15_000);
     await shot("5-my-day-mobile");
-    const { data } = await admin.from("tasks").select("status, completed_at").eq("workspace_id", state.shopId).eq("title", "Order sugar from the supplier");
+    const { data } = await admin.from("activities").select("status, completed_at").eq("workspace_id", state.shopId).eq("title", "Order sugar from the supplier");
     expect(data, "exactly one task").toHaveLength(1);
     expect(data![0].status).toBe("done");
     expect(data![0].completed_at).not.toBeNull();
@@ -167,19 +167,19 @@ describe("beginner scenario: a shopkeeper on a phone", () => {
   }, 40_000);
 
   it("edits a task (date, notes) and deletes it with confirmation", async () => {
-    await browser.goto(`${BASE}/tasks`);
+    await browser.goto(`${BASE}/activities`);
     await browser.clickText("Count rice bags", "a");
-    await waitText("Edit task");
+    await waitText("Save changes");
     await browser.typeInto('textarea[name="notes"]', "Big bags only");
-    await browser.typeInto('input[name="dueDate"]', "2030-01-14");
+    await browser.typeInto('input[name="date"]', "2030-01-14");
     await browser.clickText("Save changes");
     await waitText("Changes saved.");
-    expect((await admin.from("tasks").select("notes, due_date").eq("workspace_id", state.shopId).eq("title", "Count rice bags").single()).data).toEqual({ notes: "Big bags only", due_date: "2030-01-14" });
-    await browser.clickText("Delete task");
-    await waitText("Delete this task permanently?");
+    expect((await admin.from("activities").select("notes, activity_date").eq("workspace_id", state.shopId).eq("title", "Count rice bags").single()).data).toEqual({ notes: "Big bags only", activity_date: "2030-01-14" });
+    await browser.clickText("Delete", "button");
+    await waitText("Delete this permanently?");
     await browser.clickText("Yes, delete");
-    await waitText("Task deleted.", 15_000);
-    expect((await admin.from("tasks").select("id").eq("workspace_id", state.shopId).eq("title", "Count rice bags")).data).toEqual([]);
+    await waitText("Deleted.", 15_000);
+    expect((await admin.from("activities").select("id").eq("workspace_id", state.shopId).eq("title", "Count rice bags")).data).toEqual([]);
   }, 40_000);
 });
 
@@ -198,9 +198,9 @@ describe("Swahili user", () => {
     await waitText("Tarehe: Kesho");
     await pressAdd("Ongeza");
     await waitText("Sahihisha insha za Kidato cha 2");
-    const { data } = await admin.from("tasks").select("title, due_date").eq("workspace_id", state.teachId).single();
+    const { data } = await admin.from("activities").select("title, activity_date").eq("workspace_id", state.teachId).single();
     expect(data?.title).toBe("Sahihisha insha za Kidato cha 2");
-    expect(data?.due_date).not.toBeNull();
+    expect(data?.activity_date).not.toBeNull();
     await shot("6-teaching-sw-desktop");
   }, 40_000);
 });
@@ -209,14 +209,14 @@ describe("Swahili user", () => {
 describe("isolation between users", () => {
   it("B cannot open A's workspace, settings or tasks — and learns nothing about them", async () => {
     const jar = await loginJar(B);
-    const { data: aTask } = await admin.from("tasks").select("id").eq("workspace_id", state.shopId).limit(1).single();
-    for (const path of [`/w/${state.shopId}`, `/w/${state.shopId}/settings`, `/tasks/${aTask!.id}`]) {
+    const { data: aTask } = await admin.from("activities").select("id").eq("workspace_id", state.shopId).limit(1).single();
+    for (const path of [`/w/${state.shopId}`, `/w/${state.shopId}/settings`, `/activities/${aTask!.id}`]) {
       const page = await get(path, jar);
       expect(page.html, path).not.toContain("Mama Amina");
       expect(page.html, path).not.toContain("Order sugar");
       expect(page.html, path).toContain("NEXT_HTTP_ERROR_FALLBACK;404"); // rendered as "not found" — same as a non-existent id
     }
-    for (const path of ["/", "/tasks", "/workspaces"]) {
+    for (const path of ["/", "/activities", "/schedule", "/workspaces"]) {
       const page = await get(path, jar);
       expect(page.status).toBe(200);
       expect(page.html, path).not.toContain("Mama Amina");
@@ -226,18 +226,18 @@ describe("isolation between users", () => {
 
   it("a tampered form cannot add a task to someone else's workspace", async () => {
     const jar = await loginJar(B);
-    const before = (await admin.from("tasks").select("id").eq("workspace_id", state.shopId)).data!.length;
-    const res = await submit("/tasks", "workspaceId", { title: "Injected by B", workspaceId: state.shopId, listId: "", dueDate: "", dueTime: "", remindAt: "", priority: "normal" }, jar);
+    const before = (await admin.from("activities").select("id").eq("workspace_id", state.shopId)).data!.length;
+    const res = await submit("/activities", "workspaceId", { type: "task", title: "Injected by B", workspaceId: state.shopId, listId: "", date: "", startTime: "", endTime: "", remindAt: "", priority: "normal", repeat: "none", repeatUntil: "" }, jar);
     expect(res.status).toBe(200);
-    expect((await admin.from("tasks").select("id").eq("workspace_id", state.shopId)).data!.length).toBe(before);
-    expect((await admin.from("tasks").select("id").eq("workspace_id", state.shopId).eq("title", "Injected by B")).data).toEqual([]);
+    expect((await admin.from("activities").select("id").eq("workspace_id", state.shopId)).data!.length).toBe(before);
+    expect((await admin.from("activities").select("id").eq("workspace_id", state.shopId).eq("title", "Injected by B")).data).toEqual([]);
   }, 30_000);
 
   it("RLS through the public API: B sees only B's workspaces, lists and tasks", async () => {
     const b = await userClient(B.email, B.password);
     const ws = await b.client.from("workspaces").select("id");
     expect(ws.data?.map((w) => w.id)).toEqual([state.teachId]);
-    expect((await b.client.from("tasks").select("id").eq("workspace_id", state.shopId)).data).toEqual([]);
+    expect((await b.client.from("activities").select("id").eq("workspace_id", state.shopId)).data).toEqual([]);
     expect((await b.client.from("workspace_lists").select("id").eq("workspace_id", state.shopId)).data).toEqual([]);
     const ins = await b.client.from("workspace_members").insert({ workspace_id: state.shopId, user_id: b.userId, role: "owner" });
     expect(ins.error?.code).toBe("42501");
@@ -289,7 +289,7 @@ describe("archive, delete and restore (mistakes are recoverable)", () => {
     await browser.submitFormOf('input[name="confirmName"]');
     await waitText("Workspace deleted for good.", 15_000);
     expect((await admin.from("workspaces").select("id").eq("id", state.shopId)).data).toEqual([]);
-    expect((await admin.from("tasks").select("id").eq("workspace_id", state.shopId)).data).toEqual([]);
+    expect((await admin.from("activities").select("id").eq("workspace_id", state.shopId)).data).toEqual([]);
     const { data: trail } = await admin.from("audit_events").select("action").eq("workspace_id", state.shopId).order("id");
     expect(trail?.map((e) => e.action)).toEqual([
       "workspace.create",

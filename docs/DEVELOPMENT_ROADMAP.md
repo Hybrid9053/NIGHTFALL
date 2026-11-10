@@ -34,7 +34,7 @@
 
 **Done when:** a full auth flow works locally, protected routes redirect, and the pgTAP tests prove that `profiles` is owner-only.
 
-> **Status:** M0 ✅ (2026-11-10) · M1 ✅ (2026-11-10)
+> **Status:** M0 ✅ · M1 ✅ · M2 ✅ · M3 (My Day & unified activities) built 2026-11-10, awaiting review. The founder set M3 = My Day & activities (not the earlier proposed notes milestone).
 
 ### M2 — Workspaces, Tasks and My Day (revised 2026-11-10 per the product vision directive)
 **Problem solved:** people don't see what they need to do today, and their roles are mixed together.

@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/ui/icon";
 import type { Dictionary } from "@/i18n";
 
-export type NavKey = keyof Pick<Dictionary["nav"], "myDay" | "tasks" | "workspaces" | "settings">;
+export type NavKey = keyof Pick<Dictionary["nav"], "myDay" | "schedule" | "activities" | "workspaces" | "settings">;
 
 export interface NavItem {
   key: NavKey;
@@ -14,7 +14,8 @@ export interface NavItem {
 /** Only places that work are shown (docs/UX_PRINCIPLES.md §3). */
 export const primaryNav: readonly NavItem[] = [
   { key: "myDay", href: "/", icon: "sun" },
-  { key: "tasks", href: "/tasks", icon: "check" },
+  { key: "schedule", href: "/schedule", icon: "calendar" },
+  { key: "activities", href: "/activities", icon: "check" },
   { key: "workspaces", href: "/workspaces", icon: "layers", alsoMatches: ["/w"] },
 ];
 

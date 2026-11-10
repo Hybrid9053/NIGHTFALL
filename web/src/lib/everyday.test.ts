@@ -39,7 +39,7 @@ describe("quick add — everyday date words", () => {
   });
 
   it("never returns an empty title (a bare date word stays as text)", () => {
-    expect(parseQuickAdd("tomorrow", TODAY)).toEqual({ title: "tomorrow", dueDate: null, dueTime: null, matched: null });
+    expect(parseQuickAdd("tomorrow", TODAY)).toEqual({ title: "tomorrow", suggestedType: null, dueDate: null, dueTime: null, matched: null });
   });
   it("does not match words that merely contain a date word", () => {
     expect(parseQuickAdd("Read Leonardo biography", TODAY).dueDate).toBeNull(); // "Leo…" is not "leo"

@@ -146,3 +146,49 @@ function zoneOffsetMs(utcMs: number, timeZone: string): number {
   const local = utcToZonedLocal(new Date(utcMs).toISOString(), timeZone);
   return Date.parse(`${local}:00Z`) - Math.floor(utcMs / 60_000) * 60_000;
 }
+
+/* ===================================================================== M3 == */
+
+/** Monday of the week containing `date` (weeks start on Monday). */
+export function startOfWeek(date: IsoDate): IsoDate {
+  const dow = weekday(date); // 0 = Sunday
+  return addDays(date, dow === 0 ? -6 : 1 - dow);
+}
+
+/** The 7 dates Monday…Sunday of the week containing `date`. */
+export function weekDates(date: IsoDate): IsoDate[] {
+  const start = startOfWeek(date);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/**
+ * Show an activity's wall-clock date/time (stored in the activity's own timezone) in the
+ * viewer's timezone. All-day items (no time) keep their date unchanged.
+ */
+export function toViewerZone(
+  date: IsoDate | null,
+  time: string | null,
+  activityZone: string,
+  viewerZone: string,
+): { date: IsoDate | null; time: string | null } {
+  if (!date || !time || activityZone === viewerZone) return { date, time: time ? time.slice(0, 5) : null };
+  const utc = zonedLocalToUtc(`${date}T${time.slice(0, 5)}`, activityZone);
+  if (!utc) return { date, time: time.slice(0, 5) };
+  const local = utcToZonedLocal(utc, viewerZone);
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
+}
+
+/** "09:00–10:30" or "09:00". */
+export function timeRange(start: string | null, end: string | null): string | null {
+  if (!start) return null;
+  return end ? `${start.slice(0, 5)}–${end.slice(0, 5)}` : start.slice(0, 5);
+}
+
+/** Short weekday + day, e.g. "Mon 10" / "Jumatatu 10". */
+export function dayHeading(date: IsoDate, locale: string): { weekday: string; day: string } {
+  const d = new Date(`${date}T00:00:00Z`);
+  return {
+    weekday: new Intl.DateTimeFormat(locale === "sw" ? "sw-TZ" : "en-GB", { weekday: "short", timeZone: "UTC" }).format(d),
+    day: String(d.getUTCDate()),
+  };
+}

@@ -97,3 +97,42 @@ Completed work per milestone. Only verified, working functionality is listed.
 - 66 unit: incl. 29 for the everyday date parser, timezone-aware dates, due labels and starters.
 - 44 end-to-end: 30 identity + 14 M2. Covers a beginner shopkeeper scenario on a phone-sized screen, a Swahili teacher, cross-user isolation (pages, tampered forms, API), and archive/delete/restore/delete-forever with an audit-trail check. Two consecutive green runs.
 - Mutation check: a weakened tasks RLS policy was caught by exactly the three relevant tests.
+
+## M3 — My Day & unified activity management · 2026-11-10 · awaiting founder review
+
+### Activities
+- **Five types:** task, reminder, event, deadline, goal. Any of them can **repeat** (daily, weekdays, weekly, monthly, yearly, optionally until a date).
+- **Statuses:** To do, In progress, Completed, Cancelled. **Priorities:** Low, Normal, High, Urgent.
+- **Personal activities need no workspace.** Workspace activities keep their workspace and list.
+- **Quick add on My Day, Activities and every workspace:**
+  - choose the type
+  - type in everyday English or Kiswahili ("tomorrow", "kesho", "Friday", "at 7 AM", "saa 14:00")
+  - "Remind me to…" / "Nikumbushe…" suggests a reminder (deterministic, no AI)
+  - only the fields a type needs are shown, with sensible defaults
+  - a possessive like "tomorrow's lesson" is not taken as a date
+- **Detail view:** type, status, when, repeat, reminder state, origin with a link to its workspace. Every field can be edited, including moving between workspaces and Personal. Delete asks for confirmation.
+- Completing a repeating activity moves it to its next date and counts the completion.
+
+### My Day (home)
+- Greeting with date; quick add; progress.
+- Overdue, Today (events with times), Important, Coming up, Anytime and Done today. Every item shows its origin.
+- Filters: All / Personal / each workspace, and by type. Shortcuts to Schedule, Activities and workspaces.
+
+### Schedule
+- Day and Week views (Monday–Sunday): previous / Today / next, go to date, type filter.
+- Repeating activities appear on each of their dates. Times are shown in the user's profile timezone, and the page says which zone that is.
+
+### Reminders (honest scope — D-022)
+- A reminder bell polls every minute and on focus. Due reminders are marked delivered **exactly once** in the database.
+- Optional browser pop-ups while NIGHTFALL is open. Missed reminders are shown as late. Done / Dismiss.
+- **Not delivered when NIGHTFALL is closed; no email or phone push.** The UI says so.
+
+### Fixed
+- **M2 defect:** deleting a user who had created tasks failed. Fixed and regression tested (D-024).
+- Test cleanup now fails loudly instead of silently.
+
+### Tests (all executed)
+- 129 pgTAP (31 profiles + 51 workspaces + 47 activities).
+- 83 unit (activities, recurrence parity with SQL, timezones, validation, the quick-add parser).
+- 54 end-to-end: 30 M1 + 14 M2 + 10 M3 acceptance tests A–F, plus timezone, recurrence and exactly-once reminders.
+- Migrations verified to reproduce the local schema from scratch (`supabase db diff` → empty).

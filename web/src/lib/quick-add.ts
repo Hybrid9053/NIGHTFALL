@@ -11,6 +11,8 @@ import { addDays, weekday, type IsoDate } from "./dates";
 
 export interface QuickAddResult {
   title: string;
+  /** "Remind me to …" / "Nikumbushe …" → a reminder (only a suggestion; the user can change it). */
+  suggestedType: "reminder" | null;
   dueDate: IsoDate | null;
   dueTime: string | null;
   /** The exact text that was interpreted (for display / undo). */
@@ -24,12 +26,14 @@ const WEEKDAYS: Record<string, number> = {
   jumapili: 0, jumatatu: 1, jumanne: 2, jumatano: 3, alhamisi: 4, ijumaa: 5, jumamosi: 6,
 };
 
+// (?!['’]s) — a possessive like "tomorrow's lesson" describes the thing, it is not a due date
+const NOT_POSSESSIVE = "(?!['’]s\\b)";
 const RELATIVE: Array<[RegExp, number]> = [
-  [/\b(?:the\s+)?day after tomorrow\b/i, 2],
+  [new RegExp(`\\b(?:the\\s+)?day after tomorrow\\b${NOT_POSSESSIVE}`, "i"), 2],
   [/\bkesho\s+kutwa\b/i, 2],
-  [/\btoday\b|\btonight\b|\bleo\b/i, 0],
-  [/\btomorrow\b|\btmrw\b|\bkesho\b/i, 1],
-  [/\bnext week\b|\bwiki ijayo\b/i, 7],
+  [new RegExp(`\\btoday\\b${NOT_POSSESSIVE}|\\btonight\\b${NOT_POSSESSIVE}|\\bleo\\b`, "i"), 0],
+  [new RegExp(`\\btomorrow\\b${NOT_POSSESSIVE}|\\btmrw\\b|\\bkesho\\b`, "i"), 1],
+  [new RegExp(`\\bnext week\\b${NOT_POSSESSIVE}|\\bwiki ijayo\\b`, "i"), 7],
 ];
 
 const WEEKDAY_RE = new RegExp(
@@ -47,9 +51,17 @@ function clean(s: string): string {
   return s.replace(/\s{2,}/g, " ").replace(TRAILING, "").replace(/[\s,;:–-]+$/, "").trim();
 }
 
+const REMIND_PREFIX = /^\s*(?:remind me (?:to |about )?|nikumbushe (?:ku)?)/i;
+
 export function parseQuickAdd(input: string, today: IsoDate): QuickAddResult {
   const original = input.trim();
   let text = original;
+  let suggestedType: QuickAddResult["suggestedType"] = null;
+  const rm = text.match(REMIND_PREFIX);
+  if (rm && text.length > rm[0].length) {
+    suggestedType = "reminder";
+    text = text.slice(rm[0].length);
+  }
   let dueDate: IsoDate | null = null;
   let dueTime: string | null = null;
   const matchedParts: string[] = [];
@@ -96,8 +108,9 @@ export function parseQuickAdd(input: string, today: IsoDate): QuickAddResult {
     }
   }
 
-  const title = clean(text);
+  let title = clean(text);
+  if (suggestedType && title) title = title.charAt(0).toUpperCase() + title.slice(1);
   // Never produce an empty title: if everything was a date phrase, keep the original text.
-  if (!title) return { title: original, dueDate: null, dueTime: null, matched: null };
-  return { title, dueDate, dueTime, matched: matchedParts.length ? matchedParts.join(" ").trim() : null };
+  if (!title) return { title: original, suggestedType: null, dueDate: null, dueTime: null, matched: null };
+  return { title, suggestedType, dueDate, dueTime, matched: matchedParts.length ? matchedParts.join(" ").trim() : null };
 }

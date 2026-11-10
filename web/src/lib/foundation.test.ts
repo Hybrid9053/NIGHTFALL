@@ -6,8 +6,8 @@ import { AI_DEFAULTS, MONTHLY_BUDGET_USD_MICROS } from "./ai-config";
 import { isActive, primaryNav, secondaryNav } from "./navigation";
 
 describe("navigation", () => {
-  it("is short and plain: My Day, Tasks, Workspaces + Settings", () => {
-    expect(primaryNav.map((n) => en.nav[n.key])).toEqual(["My Day", "Tasks", "Workspaces"]);
+  it("is short and plain: My Day, Schedule, Activities, Workspaces + Settings", () => {
+    expect(primaryNav.map((n) => en.nav[n.key])).toEqual(["My Day", "Schedule", "Activities", "Workspaces"]);
     expect(secondaryNav.map((n) => en.nav[n.key])).toEqual(["Settings"]);
   });
   it("hrefs are unique internal paths", () => {
@@ -17,9 +17,9 @@ describe("navigation", () => {
   });
   it("isActive matches sections without false prefixes", () => {
     expect(isActive("/", "/")).toBe(true);
-    expect(isActive("/tasks", "/")).toBe(false);
-    expect(isActive("/tasks/abc", "/tasks")).toBe(true);
-    expect(isActive("/tasksx", "/tasks")).toBe(false);
+    expect(isActive("/activities", "/")).toBe(false);
+    expect(isActive("/activities/abc", "/activities")).toBe(true);
+    expect(isActive("/activitiesx", "/activities")).toBe(false);
     expect(isActive("/w/123", "/workspaces", ["/w"])).toBe(true);
     expect(isActive("/wx", "/workspaces", ["/w"])).toBe(false);
   });

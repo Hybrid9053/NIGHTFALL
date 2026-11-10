@@ -67,11 +67,11 @@ export const listWorkspaces = cache(async () => {
   const supabase = await createSupabaseServerClient();
   const [{ data: rows, error }, { data: counts }] = await Promise.all([
     supabase.from("workspaces").select(COLS).order("created_at", { ascending: true }),
-    supabase.from("tasks").select("workspace_id").eq("status", "todo"),
+    supabase.from("activities").select("workspace_id").in("status", ["todo", "in_progress"]).not("workspace_id", "is", null),
   ]);
   if (error) throw new Error(`workspaces: ${error.code}`);
   const open = new Map<string, number>();
-  for (const c of counts ?? []) open.set(c.workspace_id, (open.get(c.workspace_id) ?? 0) + 1);
+  for (const c of counts ?? []) if (c.workspace_id) open.set(c.workspace_id, (open.get(c.workspace_id) ?? 0) + 1);
   const all = (rows ?? []).map((r) => toSummary(r as Row, open.get(r.id) ?? 0));
   return {
     active: all.filter((w) => !w.deletedAt && w.status === "active"),

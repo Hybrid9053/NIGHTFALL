@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FormAlert, SubmitButton } from "@/components/forms/fields";
-import { QuickAdd } from "@/components/tasks/quick-add";
-import { TaskSection } from "@/components/tasks/task-section";
+import { ActivitySection } from "@/components/activities/activity-section";
+import { QuickAdd } from "@/components/activities/quick-add";
 import { Icon } from "@/components/ui/icon";
 import { WorkspaceIconBox } from "@/components/workspaces/workspace-badge";
 import { format } from "@/i18n";
 import { unarchiveWorkspaceAction } from "@/server/actions/workspaces";
 import { getRequestI18n } from "@/server/auth";
-import { getTasks } from "@/server/tasks";
+import { isOpen } from "@/lib/activities";
+import { getActivities, groupByWhen } from "@/server/activities";
 import { getWorkspace } from "@/server/workspaces";
 
 export const metadata: Metadata = { title: "Workspace" };
@@ -18,13 +19,14 @@ export default async function WorkspacePage({ params, searchParams }: PageProps<
   const { id } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(id); // 404 for unknown / foreign / deleted ids
-  const [{ locale, t }, { today, items, groups }] = await Promise.all([getRequestI18n(), getTasks({ workspaceId: ws.id, includeArchived: true })]);
+  const [{ locale, t }, { today, hour, items }] = await Promise.all([getRequestI18n(), getActivities({ workspaceId: ws.id, includeArchived: true })]);
+  const groups = groupByWhen(items, today);
   const showDone = sp.done === "1";
   const back = `/w/${ws.id}${showDone ? "?done=1" : ""}`;
-  const open = items.filter((i) => i.status === "todo");
+  const open = items.filter((i) => isOpen(i.status));
   const byList = ws.lists.map((l) => ({ ...l, tasks: open.filter((task) => task.listId === l.id) }));
   const noList = open.filter((task) => !task.listId || !ws.lists.some((l) => l.id === task.listId));
-  const common = { t, locale, today, back, showWorkspace: false };
+  const common = { t, locale, today, back, showOrigin: false };
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -76,6 +78,7 @@ export default async function WorkspacePage({ params, searchParams }: PageProps<
             t={t}
             locale={locale}
             today={today}
+            hour={hour}
             lockWorkspace
             defaultWorkspaceId={ws.id}
             targets={[{ id: ws.id, name: ws.name, color: ws.color, lists: ws.lists.map((l) => ({ id: l.id, name: l.name })) }]}
@@ -84,23 +87,23 @@ export default async function WorkspacePage({ params, searchParams }: PageProps<
 
         {open.length === 0 && <p className="px-2 text-sm text-text-soft">{t.tasks.empty}</p>}
 
-        {open.length > 0 && <TaskSection title={t.tasks.overdue} tone="danger" tasks={groups.overdue} {...common} />}
+        {open.length > 0 && <ActivitySection title={t.tasks.overdue} tone="danger" items={groups.overdue} {...common} />}
         {byList.map((l) => (
-          <TaskSection key={l.id} id={`list-${l.id}`} title={l.name} tasks={l.tasks} {...common} />
+          <ActivitySection key={l.id} id={`list-${l.id}`} title={l.name} items={l.tasks} {...common} />
         ))}
         {open.length > 0 && byList.some((l) => l.tasks.length === 0) && (
           <p className="px-2 text-xs text-text-soft">
             {format(t.tasks.otherLists, { names: byList.filter((l) => l.tasks.length === 0).map((l) => l.name).join(" · ") })}
           </p>
         )}
-        <TaskSection title={ws.lists.length ? t.tasks.noList : t.tasks.title} tasks={noList} {...common} />
+        <ActivitySection title={ws.lists.length ? t.tasks.noList : t.tasks.title} items={noList} {...common} />
 
-        {groups.done.length > 0 && (
+        {groups.closed.length > 0 && (
           <div className="space-y-3">
             <Link href={showDone ? `/w/${ws.id}` : `/w/${ws.id}?done=1`} className="inline-flex min-h-11 items-center px-2 text-sm text-text-soft underline-offset-4 hover:text-white hover:underline">
-              {showDone ? t.tasks.hideDone : format(t.tasks.showDone, { count: String(groups.done.length) })}
+              {showDone ? t.tasks.hideDone : format(t.tasks.showDone, { count: String(groups.closed.length) })}
             </Link>
-            {showDone && <TaskSection title={t.tasks.done} tasks={groups.done} {...common} />}
+            {showDone && <ActivitySection title={t.tasks.done} items={groups.closed} {...common} />}
           </div>
         )}
       </div>

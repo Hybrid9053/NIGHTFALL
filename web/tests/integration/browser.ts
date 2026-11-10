@@ -123,8 +123,8 @@ export class Browser {
 
   /** Click the first visible button/link whose text (or aria-label) contains `text`. */
   async clickText(text: string, selector = "button, a, summary") {
-    await this.waitFor(`[...document.querySelectorAll(${JSON.stringify(selector)})].some((e) => (e.innerText || e.getAttribute("aria-label") || "").includes(${JSON.stringify(text)}) && e.getClientRects().length > 0)`);
-    await this.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => (e.innerText || e.getAttribute("aria-label") || "").includes(${JSON.stringify(text)}) && e.getClientRects().length > 0).click()`);
+    await this.waitFor(`[...document.querySelectorAll(${JSON.stringify(selector)})].some((e) => ((e.innerText || "") + " " + (e.getAttribute("aria-label") || "")).includes(${JSON.stringify(text)}) && e.getClientRects().length > 0)`);
+    await this.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => ((e.innerText || "") + " " + (e.getAttribute("aria-label") || "")).includes(${JSON.stringify(text)}) && e.getClientRects().length > 0).click()`);
   }
 
   /** Type into an input found by CSS selector (React-compatible). */

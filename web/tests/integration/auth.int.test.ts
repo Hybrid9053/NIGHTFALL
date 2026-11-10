@@ -246,7 +246,7 @@ describe("privilege escalation", () => {
 
 /* ======================================================================== */
 describe("protected routes and sessions", () => {
-  const protectedPaths = ["/", "/settings", "/workspaces", "/assistant", "/library", "/design", "/register", "/reset-password"];
+  const protectedPaths = ["/", "/settings", "/workspaces", "/activities", "/schedule", "/design", "/register", "/reset-password"];
 
   it("unauthenticated visitors are redirected to /login on every protected page", async () => {
     for (const p of protectedPaths) {

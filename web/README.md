@@ -3,7 +3,8 @@
 The NIGHTFALL web platform (Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Supabase).
 Product and architecture docs live in [`../docs`](../docs). The Android app lives at the repository root and is independent of this folder.
 
-**Current milestone: M2 Workspaces, Tasks and My Day.**
+**Current milestone: M3 My Day & unified activities.**
+- **M3:** tasks, reminders, events, deadlines and goals; personal or per workspace; repeat; day/week schedule; in-app reminders (shown while NIGHTFALL is open — no email/push yet).
 - **M1:** invitation-only accounts, profiles, English/Kiswahili.
 - **M2:** guided workspace creation, simple lists, quick add in everyday language, My Day, archive/delete/restore.
 - Not built yet: AI, notes, reminder delivery.
@@ -74,6 +75,20 @@ npm run start -- -p 3100 &        # production server for the integration tests
 NF_BASE_URL=http://localhost:3100 npm run test:int
 ```
 The integration tests create throw-away users `*.@test.local` and delete them afterwards.
+
+## Structure (M3 additions)
+```
+src/
+  app/(app)/schedule/         day + week schedule
+  app/(app)/activities/       all activities, detail view   (/tasks redirects here)
+  server/activities.ts        activities, My Day, schedule, reminder inbox (RLS-scoped)
+  server/actions/activities.ts
+  components/activities/      quick add, row, section, edit form, reminder bell
+  lib/activities.ts           types, statuses, priorities, recurrence (matches SQL)
+supabase/migrations/…_m3_activities.sql
+supabase/tests/database/activities_rls.test.sql
+tests/integration/activities.int.test.ts   acceptance tests A–F
+```
 
 ## Structure (M2 additions)
 ```

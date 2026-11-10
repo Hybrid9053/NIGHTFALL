@@ -3,6 +3,7 @@ import type { ErrorKey } from "@/i18n/en";
 import { locales } from "@/i18n";
 import { isIsoDate, isIsoTime } from "./dates";
 import { STARTER_KEYS, WORKSPACE_COLORS, WORKSPACE_ICONS } from "./starters";
+import { ACTIVITY_STATUSES, ACTIVITY_TYPES, PRIORITIES, REPEAT_RULES } from "./activities";
 
 /**
  * Input validation for every auth/profile Server Action (docs/SECURITY_REQUIREMENTS.md §7).
@@ -148,32 +149,65 @@ const optionalLocalDateTime = z
   .trim()
   .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), err("reminderInvalid"))
   .transform((v) => (v === "" ? null : v));
+const optionalUuid = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || uuidSchema.safeParse(v).success, err("notFound"))
+  .transform((v) => (v === "" ? null : v));
 
 export const taskTitleSchema = z
   .string(err("titleRequired"))
   .transform(cleanText)
   .pipe(z.string().min(1, err("titleRequired")).max(300, err("titleTooLong")));
 
-const taskFields = {
-  workspaceId: uuidSchema,
-  listId: z.string().trim().refine((v) => v === "" || uuidSchema.safeParse(v).success, err("notFound")).transform((v) => (v === "" ? null : v)),
+const activityFields = {
+  type: z.enum(ACTIVITY_TYPES, err("choiceInvalid")),
+  /** "" = personal activity (no workspace) */
+  workspaceId: optionalUuid,
+  listId: optionalUuid,
   title: taskTitleSchema,
-  dueDate: optionalDate,
-  dueTime: optionalTime,
+  date: optionalDate,
+  startTime: optionalTime,
+  endTime: optionalTime,
   remindAt: optionalLocalDateTime,
-  priority: z.enum(["low", "normal", "high"], err("choiceInvalid")),
+  priority: z.enum(PRIORITIES, err("choiceInvalid")),
+  repeat: z.enum(REPEAT_RULES, err("choiceInvalid")),
+  repeatUntil: optionalDate,
 };
-const timeNeedsDate = (v: { dueDate: string | null; dueTime: string | null }) => !(v.dueTime && !v.dueDate);
 
-export const createTaskSchema = z.object(taskFields).refine(timeNeedsDate, { ...err("timeNeedsDate"), path: ["dueTime"] });
+type ActivityShape = {
+  type: (typeof ACTIVITY_TYPES)[number];
+  workspaceId: string | null;
+  listId: string | null;
+  date: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  repeat: (typeof REPEAT_RULES)[number];
+  repeatUntil: string | null;
+};
 
-export const updateTaskSchema = z
+/** Plain per-type rules (mirrors the database constraints). */
+function activityRules(v: ActivityShape, ctx: z.RefinementCtx) {
+  const issue = (path: string, key: ErrorKey) => ctx.addIssue({ code: "custom", path: [path], message: key });
+  if ((v.type === "event" || v.type === "deadline" || v.type === "reminder") && !v.date) issue("date", "dateRequired");
+  if (v.type === "reminder" && !v.startTime) issue("startTime", "reminderInvalid");
+  if (v.startTime && !v.date) issue("startTime", "timeNeedsDate");
+  if (v.endTime && (!v.startTime || v.endTime <= v.startTime)) issue("endTime", "endBeforeStart");
+  if (v.repeat !== "none" && !v.date) issue("repeat", "repeatNeedsDate");
+  if (v.repeatUntil && (v.repeat === "none" || !v.date || v.repeatUntil < v.date)) issue("repeatUntil", "repeatUntilInvalid");
+  if (v.listId && !v.workspaceId) issue("listId", "notFound");
+}
+
+export const createActivitySchema = z.object(activityFields).superRefine(activityRules);
+
+export const updateActivitySchema = z
   .object({
-    ...taskFields,
+    ...activityFields,
     id: uuidSchema,
+    status: z.enum(ACTIVITY_STATUSES, err("choiceInvalid")),
     notes: z.string().transform(cleanMultiline).pipe(z.string().max(5000, err("notesTooLong"))),
   })
-  .refine(timeNeedsDate, { ...err("timeNeedsDate"), path: ["dueTime"] });
+  .superRefine(activityRules);
 
 /** Same-origin path for "go back" links after an action (re-uses the open-redirect guard). */
 export { safeNextPath as safeNextLocal } from "./auth-routes";
