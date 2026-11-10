@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="note" android:enabled="true"
+        android:icon="@drawable/ic_sc_note" android:shortcutShortLabel="@string/sc_note">
+        <intent android:action="me.ibrahybrid.nightfall.NEW_NOTE"
+            android:targetPackage="me.ibrahybrid.nightfall"
+            android:targetClass="me.ibrahybrid.nightfall.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="task" android:enabled="true"
+        android:icon="@drawable/ic_sc_task" android:shortcutShortLabel="@string/sc_task">
+        <intent android:action="me.ibrahybrid.nightfall.NEW_TASK"
+            android:targetPackage="me.ibrahybrid.nightfall"
+            android:targetClass="me.ibrahybrid.nightfall.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ask" android:enabled="true"
+        android:icon="@drawable/ic_sc_ask" android:shortcutShortLabel="@string/sc_ask">
+        <intent android:action="me.ibrahybrid.nightfall.ASK"
+            android:targetPackage="me.ibrahybrid.nightfall"
+            android:targetClass="me.ibrahybrid.nightfall.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="voice" android:enabled="true"
+        android:icon="@drawable/ic_tile_voice" android:shortcutShortLabel="@string/sc_voice">
+        <intent android:action="me.ibrahybrid.nightfall.VOICE"
+            android:targetPackage="me.ibrahybrid.nightfall"
+            android:targetClass="me.ibrahybrid.nightfall.MainActivity" />
+    </shortcut>
+</shortcuts>

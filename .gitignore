@@ -1,0 +1,38 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+*.jks
+keystore.properties
+
+# --- NIGHTFALL security additions (M0) ---
+# Secrets & environment files (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.keystore
+google-services.json
+secrets/
+# Build outputs & caches (any depth)
+**/build/
+*.apk
+*.aab
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+# OS / editor
+.DS_Store
+*.swp
+.vscode/

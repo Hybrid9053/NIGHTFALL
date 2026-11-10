@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">NIGHTFALL</string>
+    <string name="widget_briefing">NIGHTFALL Briefing</string>
+    <string name="widget_tasks">NIGHTFALL Tasks</string>
+    <string name="widget_briefing_desc">Greeting, date, next event, top tasks and battery</string>
+    <string name="widget_tasks_desc">Your open tasks with quick add</string>
+    <string name="tile_voice">NIGHTFALL Voice</string>
+    <string name="sc_note">New note</string>
+    <string name="sc_task">New task</string>
+    <string name="sc_ask">Ask Claude</string>
+    <string name="sc_voice">Voice command</string>
+</resources>

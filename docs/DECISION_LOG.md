@@ -1,0 +1,81 @@
+# NIGHTFALL — Decision Log
+
+> Append-only. Status values: **Proposed** (awaiting founder) · **Accepted** · **Superseded** · **Rejected**.
+> Every entry: context, decision, alternatives, reasons, consequences.
+
+---
+
+### D-001 — Repository layout · *Proposed*
+- **Context [FACT]:** `~/nightfall` holds an Android app and is not under Git. The new web platform doesn't exist yet.
+- **Decision:** make `~/nightfall` a Git repo (private GitHub), commit the Android app **as-is** first, then move it into `android/` and add `web/` and `docs/` (umbrella repo).
+- **Alternatives:**
+  - (a) Two separate repos (`nightfall-android`, `nightfall-web`).
+  - (b) Leave Android at the root and add `web/` beside it. Nothing moves, but the layout is messier.
+- **Reasons:** one place for docs, decisions and issues. The move happens *after* the first commit, so it is fully reversible.
+- **Consequences:** the Android build paths change (`cd android && ./gradlew …`). The move needs approval.
+
+### D-002 — Fate of the existing Android app · *Proposed*
+- **Context [FACT]:** a working local-first Android app with a BYO key, encrypted Room DB, widgets and reminders.
+- **Decision:** freeze it as a personal tool (bug fixes only). In Phase 7 it becomes a client of the NIGHTFALL API. Nothing is deleted.
+- **Alternatives:** keep developing both in parallel; rewrite the web app inside Android (Compose Multiplatform).
+- **Reasons:** the directive's roadmap puts Android in Phase 7, and building two clients doubles a solo developer's work.
+- **Consequences:** its data (tasks/notes/memories) is not synced to the web until Phase 7. A one-time import is possible later.
+
+### D-003 — Modular monolith on Next.js · *Proposed*
+- **Alternatives:** Next.js frontend + Spring Boot API (the founder knows Spring from `ZanExplore-api`); Express/Fastify API.
+- **Reasons:** one language, one deploy, shared types and no inter-service auth. Lowest cost for a solo developer. Versioned `/api/v1` routes keep a public API possible.
+- **Consequences:** heavy work runs in a separate worker process (D-007). The backend can be split out later if needed.
+
+### D-004 — Supabase (Postgres + Auth + Storage) · *Proposed*
+- **Alternatives:** self-hosted Postgres + Auth.js + S3/R2; Neon + Clerk; Firebase (rejected: not SQL, weak relational modelling).
+- **Reasons:** real Postgres, RLS, integrated auth and storage, local Docker dev and open source (self-hostable exit path).
+- **Cost [FACT, 2026-11-10]:**
+  - Free $0: 500 MB DB, 1 GB storage, 5 GB egress, 50K MAU, pauses after 1 week inactive, no backups.
+  - Pro from $25/month: 8 GB DB, 100 GB storage, 250 GB egress, daily backups for 7 days, $10 compute credit.
+- **Consequences:** a vendor dependency for Auth (users exportable). We need our own backups while on Free.
+
+### D-005 — Anthropic as first and only AI provider for the MVP · *Proposed*
+- **Alternatives:** OpenAI or Gemini first; a provider-routing service (e.g. an aggregator API).
+- **Reasons:** native document citations with page locations (key to the University workspace), an official TypeScript SDK and refusal fallback, and the founder already uses it in Android.
+- **Consequences:** citation verification for other providers must be built in Phase 6.
+
+### D-006 — Search: Postgres FTS first, pgvector only if needed · *Proposed*
+- **Alternatives:** pgvector from day one; an external vector DB (Pinecone, Qdrant), rejected as an extra service and cost.
+- **Reasons:** FTS is free, simple and strong on course terminology. Semantic search is added when the eval proves the need.
+- **Embedding provider when needed:** Voyage `voyage-4-lite` ($0.02/MTok, 200M free tokens, 2026-11-10). Alternative: OpenAI embeddings; a local model (no API cost, needs hosting).
+
+### D-007 — Background worker with a Postgres job queue · *Proposed*
+- **Alternatives:** Vercel functions (time/memory limits), Supabase Edge Functions (CPU limits, Deno library compatibility), Inngest/Trigger.dev (another vendor), a Redis queue (another service).
+- **Reasons:** reliable long jobs, parser isolation, and no new service (`FOR UPDATE SKIP LOCKED`).
+- **Consequences:** the worker needs a host (**OPEN**: laptop vs. VPS during the personal phase).
+
+### D-008 — Hosting: Vercel Hobby for personal, Pro or container host for commercial · *Proposed*
+- **Cost [FACT, 2026-11-10]:**
+  - Hobby: $0, **non-commercial only**, 100 GB transfer.
+  - Pro: $20/month, 1 TB transfer.
+- **Alternatives:** Netlify (the founder already uses it for `zanhybrid-website`); a container on Fly/Railway/VPS with `next start` (cheaper at scale, more ops).
+- **Consequences:** move to Pro **before** any paid user (licence terms).
+
+### D-009 — Citations from structured provider output only · *Proposed*
+- **Decision:** citations are stored only when the provider's citation object maps to a chunk we actually sent. Free-text references are never parsed.
+- **Reason:** this enforces the "never fabricate citations" rule technically, not just through the prompt.
+
+### D-010 — Invite-only registration until Phase 6 · *Proposed*
+- **Reason:** a multi-user architecture tested with two users, without operating a public service (abuse, support, legal) prematurely.
+
+---
+
+## Open questions (need founder input)
+
+| # | Question | Affects | Blocking? |
+|---|---|---|---|
+| Q1 | Approve D-001 (git init + move Android to `android/`)? | M0 | **Yes, for M0** |
+| Q2 | Default chat model: Opus 5.5 (best, ≈ $16–48/month at 10–30 turns/day) vs. Sonnet 5.5 (≈ half) vs. user-selectable with Opus default? | M3 cost | By M3 |
+| Q3 | Monthly AI budget cap for yourself (proposed USD 20)? | M3 | By M3 |
+| Q4 | Supabase Free (+ own backups) during development, Pro ($25) when real study data goes in? | Cost | By M5 |
+| Q5 | Worker host in the personal phase: laptop (free, only when it's on) vs. small VPS (~$5, unverified)? | M5 | By M5 |
+| Q6 | Domain: `nightfall.ibrahybrid.me` or a dedicated domain? | Phase 5 | No |
+| Q7 | Typeface: keep Lato (matches Android) or Inter/Geist for UI legibility? | Design system | By 1.3 |
+| Q8 | Target market for Goal B: Tanzania/East Africa first (Swahili, mobile money, PDPA) or global? | Phase 6 | No |
+| Q9 | GitHub repo: private under `Hybrid9053`? | M0 | **Yes, for M0** |
+| Q10 | University content languages: English only, or Swahili too (affects FTS config)? | M5 | By M5 |

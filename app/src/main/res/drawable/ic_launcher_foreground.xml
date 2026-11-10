@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NIGHTFALL mark: a platinum crescent settling over a horizon, one star. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M51.83,30.13 A18,18 0 1,0 71.33,52.88 A15,15 0 1,1 51.83,30.13 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="40" android:startY="30" android:endX="70" android:endY="66"
+                android:startColor="#FFF4F4F4" android:endColor="#FF8E8E8E" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M30,76 L78,76" android:strokeWidth="1.4" android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear"
+                android:startX="30" android:startY="76" android:endX="78" android:endY="76"
+                android:startColor="#00C0C0C0" android:centerColor="#FFE5E5E5" android:endColor="#00C0C0C0" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFE5E5E5"
+        android:pathData="M74,26 L74.8,29.2 L78,30 L74.8,30.8 L74,34 L73.2,30.8 L70,30 L73.2,29.2 Z" />
+</vector>
