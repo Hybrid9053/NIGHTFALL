@@ -13,8 +13,8 @@ android {
         applicationId = "me.ibrahybrid.nightfall"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     buildTypes {
@@ -22,7 +22,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so it can be sideloaded; replace with your own keystore for distribution.
+            // Signed with your local debug key so anyone can build and sideload their own copy.
+            // Official releases are re-signed with the NIGHTFALL release key by scripts/sign-release.sh
+            // (the key never leaves the maintainer's machine). See docs/LAUNCHER.md › Signing.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -30,6 +32,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Date/number formatting reads the locale once per screen; it refreshes on the next recomposition.
+        // Tracked as a warning rather than a build error.
+        warning += "NonObservableLocale"
     }
 
     buildFeatures {

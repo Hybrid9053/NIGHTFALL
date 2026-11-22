@@ -139,7 +139,7 @@ Completed work per milestone. Only verified, working functionality is listed.
 
 ## NIGHTFALL Launcher 1.0.0 · 2026-11-22 · awaiting founder review
 
-A separate native Android Home app in `launcher/` (its own Gradle project, package `me.ibrahybrid.nightfall.launcher`). The frozen Android app and `web/` are unchanged. Details, test matrix and limitations are in `launcher/README.md`.
+A separate native Android Home app in `launcher/` (its own Gradle project, package `me.ibrahybrid.nightfall.launcher`). The frozen Android app and `web/` are unchanged. Details, test matrix and limitations are in `docs/LAUNCHER.md` (formerly `launcher/README.md`).
 - Registers the HOME intent; Android lists it as a Home app. It never sets itself as default: settings open Android's own *Default home app* screen, and Preview runs without changing anything.
 - Home pages with a configurable grid, dock, app drawer with ranked search, folders, Move mode, layout lock.
 - Monochrome/grayscale/original icons with shapes; built-in clock/date/battery/agenda/frequent widgets; hosting of any third-party widget (bind dialog, configure, resize, reconfigure).
@@ -147,3 +147,19 @@ A separate native Android Home app in `launcher/` (its own Gradle project, packa
 - Permissions: `EXPAND_STATUS_BAR`, `REQUEST_DELETE_PACKAGES`, optional `READ_CALENDAR`. No internet.
 - Verified: 12 unit tests, lint 0 errors. Android 16 emulator: full flow, including set-default → Home key → switch back. Android 14 emulator: release build, persistence.
 - **Not yet verified on the Galaxy M33:** the phone was not connected, and installation awaits approval.
+
+## NIGHTFALL 2.0.0 · 2026-11-22 · one app: assistant + home screen
+
+The launcher is merged into the NIGHTFALL app (`me.ibrahybrid.nightfall`); `launcher/` is gone (D-030). Home-screen docs: `docs/LAUNCHER.md`.
+- One icon, **NIGHTFALL** (the assistant). The home screen is listed as a Home app; its settings are under NIGHTFALL › Settings › Home › Home screen.
+- The home screen runs in its own `:home` process, so a crash in one half can't take down the other.
+- Links between the halves: a new "Open NIGHTFALL assistant" gesture (the default for double-tap on new layouts), a NIGHTFALL tile first on the first-run home screen, and an "NIGHTFALL assistant" row in home-screen settings.
+- Release signing: official builds are signed with the NIGHTFALL release key through a key-rotation record from the original debug key (`scripts/sign-release.sh`, D-031). Phones with 1.0.0 update in place and keep their data.
+- Release build fixed: R8 failed on optional Anthropic SDK classes (`-dontwarn` rules). 1.0.0 had only ever been built as debug.
+- Home-screen review fixes:
+  - Widget setup is no longer lost when the theme, font size, density or language changes (handled `configChanges`).
+  - A change that no longer fits (for example a smaller grid while all 7 pages are full) is refused with a message instead of silently dropping items.
+  - Uninstalling an app also removes its widgets from the home screen and frees their ids.
+  - The app list is `@Volatile` (written on a background thread, read on the main thread).
+- MIT license; build files no longer contain machine-specific JDK paths.
+- Verified: 26 unit tests (14 layout + 12 command parser), release build with R8. Galaxy M33: installed as an update over 1.0.0 (tasks, reminders, calendar and weather intact), both processes running, no crashes; old Launcher app uninstalled; One UI Home still the default.

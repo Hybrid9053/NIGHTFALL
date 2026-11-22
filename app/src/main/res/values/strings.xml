@@ -9,4 +9,6 @@
     <string name="sc_task">New task</string>
     <string name="sc_ask">Ask Claude</string>
     <string name="sc_voice">Voice command</string>
+    <string name="home_label">NIGHTFALL</string>
+    <string name="launcher_settings_label">NIGHTFALL Home</string>
 </resources>

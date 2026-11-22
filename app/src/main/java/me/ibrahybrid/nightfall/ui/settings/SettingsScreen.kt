@@ -169,6 +169,8 @@ fun SettingsScreen(actions: NfActions, onBack: () -> Unit) {
         item {
             NfCard(Modifier.fillMaxWidth()) {
                 SectionLabel("Home")
+                NfListRow("Home screen", "Use NIGHTFALL as your phone's home screen: layout, widgets, icons, gestures", leading = { IconBubble(Icons.Outlined.Home, size = 32.dp) },
+                    onClick = { context.startActivity(Intent(context, me.ibrahybrid.nightfall.launcher.SettingsActivity::class.java)) })
                 NfListRow("Quick apps", if (settings.quickApps.isEmpty()) "Automatic" else "${settings.quickApps.size} chosen", leading = { IconBubble(Icons.Outlined.Apps, size = 32.dp) },
                     onClick = { vm.loadApps(); pickApps = true })
                 NfListRow("Automations", "Morning briefing, evening review, battery & storage watch", leading = { IconBubble(Icons.Outlined.Bolt, size = 32.dp) }, onClick = { actions.navigate("automations") })

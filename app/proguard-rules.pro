@@ -14,3 +14,16 @@
 # SQLCipher
 -keep class net.zetetic.** { *; }
 -keep class kotlinx.serialization.** { *; }
+# kotlinx.serialization: keep generated serializers for the layout/config model.
+-keepattributes *Annotation*, InnerClasses, Signature
+-keepclassmembers class me.ibrahybrid.nightfall.launcher.data.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class me.ibrahybrid.nightfall.launcher.data.**$$serializer { *; }
+
+# Optional classes referenced by the Anthropic SDK (structured-output schema generation, OpenTelemetry).
+# They don't exist on Android and those code paths aren't used by NIGHTFALL.
+-dontwarn com.google.auto.value.AutoValue
+-dontwarn java.lang.reflect.AnnotatedParameterizedType
+-dontwarn java.lang.reflect.AnnotatedType

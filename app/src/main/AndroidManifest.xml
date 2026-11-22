@@ -15,6 +15,10 @@
     <!-- Optional: "frequently used apps". Special access you grant in Settings > Usage data access. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+    <!-- Home screen: swipe down opens the notification shade (normal permission, no prompt). -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <!-- Home screen: "Uninstall" in an app's long-press menu opens Android's own uninstall confirmation. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- NOTE: no RECORD_AUDIO, contacts, SMS, media or storage permissions. Voice uses the system speech dialog. -->
 
     <queries>
@@ -27,6 +31,31 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- Home screen: installed home apps, widget providers, default apps for the first-run dock. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.WEB_SEARCH" />
         </intent>
         <package android:name="com.anthropic.claude" />
         <package android:name="com.openai.chatgpt" />
@@ -63,6 +92,49 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!--
+            HOME SCREEN. Runs in its own ":home" process so a crash in the assistant never takes
+            the home screen down (and vice versa). The HOME category makes Android list NIGHTFALL
+            under Settings > Apps > Default apps > Home app. NIGHTFALL never selects itself.
+        -->
+        <activity
+            android:name=".launcher.HomeActivity"
+            android:process=":home"
+            android:exported="true"
+            android:label="@string/home_label"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:excludeFromRecents="true"
+            android:resumeWhilePausing="true"
+            android:taskAffinity=""
+            android:screenOrientation="portrait"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize|stateUnchanged"
+            android:theme="@style/Theme.Nightfall.Home"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Home-screen settings, preview and the default-home switch. Opened from NIGHTFALL settings. -->
+        <activity
+            android:name=".launcher.SettingsActivity"
+            android:process=":home"
+            android:exported="true"
+            android:label="@string/launcher_settings_label"
+            android:taskAffinity="me.ibrahybrid.nightfall.home"
+            android:theme="@style/Theme.Nightfall.Settings"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <receiver android:name=".core.reminders.ReminderReceiver" android:exported="false" />

@@ -204,3 +204,13 @@
 
 ### D-029 — No internet permission in the launcher · *Proposed*
 - Weather comes from hosted widgets (Samsung Weather or Google) instead of a built-in API. AI is reached through shortcuts to the installed Claude, ChatGPT and Gemini apps. No keys are stored anywhere.
+
+### D-030 — One app: the launcher is merged into NIGHTFALL · *Accepted (founder, 2026-11-22)* · supersedes D-002 (freeze) and D-026
+- **Why:** the founder wants one app instead of two.
+- **Direction:** the launcher moved into the existing package `me.ibrahybrid.nightfall`, not the other way round. The assistant's database is encrypted with an Android Keystore key bound to that package, so data can't move to another package; this direction keeps it.
+- **Risk from D-026 (one crash takes both down), mitigated:** the home-screen activities run in a separate `:home` process. They share no storage with the assistant (`launcher.json` vs. the encrypted DB and DataStore), so there is no cross-process file access.
+- D-029 now applies to the home-screen code only: the app as a whole has `INTERNET` for the assistant.
+
+### D-031 — Release signing with key rotation · *Accepted*
+- 1.0.0 was signed with the maintainer's Android debug key. 2.0.0+ is signed with a dedicated release key (cert SHA-256 `23dc40e8…5a31`) using an APK Signature Scheme v3 lineage (debug → release, rotation from SDK 28), so existing installs update in place.
+- The key, its passwords and the lineage live outside the repo (`~/nightfall-keys/`, git-ignored `keystore.properties`). Contributors' builds use their own debug key and install as a separate signature (uninstall the official build first).

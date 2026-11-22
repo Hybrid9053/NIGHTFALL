@@ -14,16 +14,27 @@ import me.ibrahybrid.nightfall.core.reminders.Notifications
 import me.ibrahybrid.nightfall.core.reminders.ReminderScheduler
 import me.ibrahybrid.nightfall.core.security.Vault
 import me.ibrahybrid.nightfall.core.weather.WeatherService
+import me.ibrahybrid.nightfall.launcher.LauncherApp
 
 class NightfallApp : Application() {
     lateinit var container: AppContainer
         private set
 
+    /** Home-screen services. Only touched by the home-screen activities (":home" process). */
+    val launcher: LauncherApp by lazy { LauncherApp(this) }
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        Notifications.createChannels(this)
+        if (!isHomeProcess()) Notifications.createChannels(this)
     }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (isHomeProcess()) launcher.onTrimMemory(level)
+    }
+
+    private fun isHomeProcess() = getProcessName().endsWith(":home")
 }
 
 /** Manual dependency container. Everything is lazy so nothing runs until it's needed. */
