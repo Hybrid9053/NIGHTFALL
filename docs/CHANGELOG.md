@@ -136,3 +136,14 @@ Completed work per milestone. Only verified, working functionality is listed.
 - 83 unit (activities, recurrence parity with SQL, timezones, validation, the quick-add parser).
 - 54 end-to-end: 30 M1 + 14 M2 + 10 M3 acceptance tests A–F, plus timezone, recurrence and exactly-once reminders.
 - Migrations verified to reproduce the local schema from scratch (`supabase db diff` → empty).
+
+## NIGHTFALL Launcher 1.0.0 · 2026-11-22 · awaiting founder review
+
+A separate native Android Home app in `launcher/` (its own Gradle project, package `me.ibrahybrid.nightfall.launcher`). The frozen Android app and `web/` are unchanged. Details, test matrix and limitations are in `launcher/README.md`.
+- Registers the HOME intent; Android lists it as a Home app. It never sets itself as default: settings open Android's own *Default home app* screen, and Preview runs without changing anything.
+- Home pages with a configurable grid, dock, app drawer with ranked search, folders, Move mode, layout lock.
+- Monochrome/grayscale/original icons with shapes; built-in clock/date/battery/agenda/frequent widgets; hosting of any third-party widget (bind dialog, configure, resize, reconfigure).
+- Gestures, theme/accent/background, animation level, productivity & AI shortcut catalogue (package names only, no keys or network).
+- Permissions: `EXPAND_STATUS_BAR`, `REQUEST_DELETE_PACKAGES`, optional `READ_CALENDAR`. No internet.
+- Verified: 12 unit tests, lint 0 errors. Android 16 emulator: full flow, including set-default → Home key → switch back. Android 14 emulator: release build, persistence.
+- **Not yet verified on the Galaxy M33:** the phone was not connected, and installation awaits approval.

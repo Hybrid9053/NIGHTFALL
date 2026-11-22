@@ -187,3 +187,20 @@
 - Overdue · Today (the schedule first, by time) · Important (high/urgent, next 14 days or undated) · Coming up (7 days) · Anytime (newest undated, max 5 — added after a walkthrough showed undated items "disappearing") · Done today.
 - Plus progress, reminders, workspace and type filters, and workspace shortcuts.
 - **No AI entry point** until the AI exists (UX principle: show only what works).
+
+---
+
+## Launcher decisions — 2026-11-22
+
+### D-026 — The launcher is a separate app and Gradle project (`launcher/`) · *Proposed*
+- **Alternatives:** turn the frozen NIGHTFALL app into a launcher (touches frozen code; one crash would take away the home screen *and* the assistant); add a module to the root build (modifies the frozen build files).
+- **Decision:** a standalone project with its own package id, so it installs side by side with the assistant app and One UI Home. The root app and `web/` are untouched.
+
+### D-027 — Layout stored as one atomic JSON file; pure, unit-tested layout engine · *Proposed*
+- The whole layout is small. A database adds no value. A corrupt file is set aside and the launcher starts fresh, so the home screen can never crash-loop on bad data.
+
+### D-028 — "Move mode" instead of drag-and-drop for rearranging (v1) · *Proposed*
+- Long-press › Move, then tap the target cell, the dock, or another app (which makes a folder). It is reliable across pages and with widgets. Drag-and-drop can come later.
+
+### D-029 — No internet permission in the launcher · *Proposed*
+- Weather comes from hosted widgets (Samsung Weather or Google) instead of a built-in API. AI is reached through shortcuts to the installed Claude, ChatGPT and Gemini apps. No keys are stored anywhere.
