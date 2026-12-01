@@ -2,8 +2,8 @@
 
 | # | Issue | Severity | Planned fix |
 |---|---|---|---|
-| I-1 | GitHub remote not set up (postponed by founder). The username to use must be confirmed: the local Git identity and all existing remotes use **Hybrid9053**, but the M0 instruction said **Hybrid5390**. | Medium (no off-machine backup yet) | When the founder resumes GitHub: verify the account, create a private repo, push |
-| I-2 | No off-machine backup of `~/nightfall` until a remote exists | Medium | I-1, or an encrypted local backup copy |
+| I-1 | ~~GitHub remote not set up~~ | — | **Resolved 2026-11-22:** pushed to the public repo [Hybrid9053/NIGHTFALL](https://github.com/Hybrid9053/NIGHTFALL) (account Hybrid9053) |
+| I-2 | ~~No off-machine backup of `~/nightfall`~~ | — | **Resolved with I-1:** the code is backed up on GitHub. Secrets (release key, `keystore.properties`, `.env*`) are intentionally not in Git; keep `~/nightfall-keys/` backed up separately |
 | I-3 | CSP allows `'unsafe-inline'` scripts (Next.js inline bootstrap). Not done in M1: a nonce CSP makes every page fully dynamic, which conflicts with partial prerendering | Low | Re-evaluate before Personal Release (M5/Phase 5) |
 | I-4 | Kiswahili strings are first-draft translations | Low | Native-speaker review before the Personal Release |
 | I-5 | Secret scanning uses a custom script instead of gitleaks (not installed; installation needs approval) | Low | Approve gitleaks + a pre-commit hook, or keep the script |
