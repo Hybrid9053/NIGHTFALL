@@ -3,6 +3,13 @@
 /** Pages a signed-out visitor may open. Everything else requires a session. */
 export const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/confirm"] as const;
 
+/**
+ * Interactive UX prototype (src/app/prototype). Client-only, uses browser-local sample data
+ * and never touches Supabase, so it needs no session. Disabled in production builds unless
+ * NIGHTFALL_PROTOTYPE=1 (see src/app/prototype/layout.tsx).
+ */
+export const PROTOTYPE_PATHS = ["/prototype"] as const;
+
 /** Pages that need a session but are part of the auth flow (not the app). */
 export const AUTH_FLOW_PATHS = ["/register", "/reset-password"] as const;
 
@@ -11,7 +18,7 @@ function matches(pathname: string, list: readonly string[]) {
 }
 
 export function isPublicPath(pathname: string): boolean {
-  return matches(pathname, PUBLIC_PATHS);
+  return matches(pathname, PUBLIC_PATHS) || matches(pathname, PROTOTYPE_PATHS);
 }
 
 export function isAuthFlowPath(pathname: string): boolean {

@@ -20,6 +20,10 @@ describe("route classification", () => {
     for (const p of ["/", "/settings", "/register", "/reset-password", "/design", "/workspaces", "/loginx", "/auth"])
       expect(isPublicPath(p), p).toBe(false);
   });
+  it("the local-only prototype is reachable without a session", () => {
+    for (const p of ["/prototype", "/prototype/assistant"]) expect(isPublicPath(p), p).toBe(true);
+    expect(isPublicPath("/prototypex")).toBe(false);
+  });
   it("register and reset-password are auth-flow pages that still need a session", () => {
     expect(isAuthFlowPath("/register")).toBe(true);
     expect(isAuthFlowPath("/reset-password")).toBe(true);

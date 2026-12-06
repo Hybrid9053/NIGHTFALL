@@ -11,6 +11,8 @@ Product and architecture docs live in [`../docs`](../docs). The Android app live
 
 UX rules: `../docs/UX_PRINCIPLES.md` (binding).
 
+**Interactive UX prototype:** `npm run dev` → http://localhost:3000/prototype (no Supabase needed, local sample data). See [`../docs/PROTOTYPE.md`](../docs/PROTOTYPE.md).
+
 ---
 
 ## Requirements

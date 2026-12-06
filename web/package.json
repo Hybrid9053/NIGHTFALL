@@ -17,7 +17,9 @@
     "db:stop": "supabase stop",
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
-    "invite": "node --env-file=.env.admin.local scripts/invite.mjs"
+    "invite": "node --env-file=.env.admin.local scripts/invite.mjs",
+    "test:prototype": "playwright test",
+    "build:prototype": "node scripts/build-prototype-standalone.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -28,10 +30,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.63",
+    "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.25.12",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "supabase": "^3.1.0",

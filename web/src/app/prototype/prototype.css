@@ -1,0 +1,44 @@
+/* Interactive prototype — motion and density helpers (scoped to .nf-proto). */
+/* Default accent; the shell overrides it on <html> from Settings → Appearance. */
+:root {
+  --nf-accent: #c0c0c0;
+}
+.nf-proto[data-density="compact"] .nf-card {
+  padding: 0.85rem;
+}
+.nf-proto[data-density="compact"] .nf-main {
+  padding-top: 1rem;
+}
+.nf-proto[data-density="compact"] .space-y-10 > :not(:last-child) {
+  margin-bottom: 1.75rem;
+}
+
+@keyframes nf-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes nf-rise-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+@keyframes nf-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes nf-slide-in { from { transform: translateX(-100%) } to { transform: none } }
+@keyframes nf-pulse-kf { 0%, 100% { box-shadow: 0 0 0 0 rgba(229,229,229,.25) } 50% { box-shadow: 0 0 0 14px rgba(229,229,229,0) } }
+@keyframes nf-dot { 0%, 80%, 100% { opacity: .2; transform: translateY(0) } 40% { opacity: 1; transform: translateY(-3px) } }
+@keyframes nf-spin-kf { to { transform: rotate(360deg) } }
+
+.nf-fade { animation: nf-fade-in .22s var(--ease-out-soft) both; }
+.nf-rise { animation: nf-rise-in .24s var(--ease-out-soft) both; }
+.nf-pop { animation: nf-pop-in .16s var(--ease-out-soft) both; }
+.nf-slide { animation: nf-slide-in .24s var(--ease-out-soft) both; }
+.nf-pulse { animation: nf-pulse-kf 1.6s ease-in-out infinite; }
+.nf-spin { animation: nf-spin-kf .8s linear infinite; }
+.nf-dots span { width: 6px; height: 6px; border-radius: 9999px; background: #a6a6a6; animation: nf-dot 1.2s infinite; }
+.nf-dots span:nth-child(2) { animation-delay: .15s; }
+.nf-dots span:nth-child(3) { animation-delay: .3s; }
+
+/* The assistant "orb": a quiet silver sphere. */
+.nf-orb {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d9d9d9 22%, #8e8e8e 62%, #3a3a3a 100%);
+  box-shadow: inset -6px -8px 18px rgba(0,0,0,.45), 0 0 28px rgba(192,192,192,.12);
+}
+
+.nf-reduce-motion *, .nf-reduce-motion *::before, .nf-reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}
