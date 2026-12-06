@@ -183,8 +183,17 @@ function PrivacySection() {
   const set = useSetting();
   const [wipe, setWipe] = useState(false);
   const exportData = () => {
+    const json = JSON.stringify(state, null, 2);
+    // Sandboxed previews (e.g. an embedded frame) block downloads: copy the data instead.
+    if (window.self !== window.top) {
+      navigator.clipboard?.writeText(json).then(
+        () => toast("Downloads are blocked in this preview — your data was copied as JSON instead"),
+        () => toast("This preview blocks downloads and clipboard access. Open the app directly to export.", "danger"),
+      );
+      return;
+    }
     try {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
